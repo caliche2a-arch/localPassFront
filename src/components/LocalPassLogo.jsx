@@ -1,8 +1,8 @@
-import React from 'react';
+import React, { useId } from 'react';
 
-export function LocalPassMark({ size = 36, variant = 'default' }) {
-  const isMonoLight = variant === 'light';
-  const gradId = `lp-grad-${size}-${variant}`;
+export function LocalPassMark({ size = 36 }) {
+  const reactId = useId();
+  const gradId = `lp-grad-${reactId.replace(/[^a-zA-Z0-9_-]/g, '')}`;
 
   return (
     <svg
@@ -22,13 +22,8 @@ export function LocalPassMark({ size = 36, variant = 'default' }) {
         </linearGradient>
       </defs>
 
-      {/* Rounded squircle badge */}
-      <rect
-        width="40"
-        height="40"
-        rx="11"
-        fill={isMonoLight ? 'rgba(255,255,255,0.18)' : `url(#${gradId})`}
-      />
+      {/* Homogeneous brand squircle badge (always identical on light, dark, desktop & mobile) */}
+      <rect width="40" height="40" rx="11" fill={`url(#${gradId})`} />
 
       {/* Subtle inner highlight border */}
       <rect
@@ -37,7 +32,7 @@ export function LocalPassMark({ size = 36, variant = 'default' }) {
         width="38.5"
         height="38.5"
         rx="10.25"
-        stroke="rgba(255,255,255,0.22)"
+        stroke="rgba(255,255,255,0.26)"
         strokeWidth="1.5"
       />
 
@@ -83,7 +78,7 @@ export function LocalPassLogo({ size = 36, showSubtitle = false, subtitle = '', 
         userSelect: 'none'
       }}
     >
-      <LocalPassMark size={size} variant={variant} />
+      <LocalPassMark size={size} />
       <div style={{ display: 'flex', flexDirection: 'column', minWidth: 0 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '7px', lineHeight: 1 }}>
           <span
@@ -95,7 +90,7 @@ export function LocalPassLogo({ size = 36, showSubtitle = false, subtitle = '', 
               color: isLight ? '#ffffff' : 'var(--text-main)'
             }}
           >
-            Local<span style={{ color: isLight ? '#6ee7b7' : 'var(--primary)' }}>Pass</span>
+            Local<span style={{ color: isLight ? '#38bdf8' : 'var(--primary)' }}>Pass</span>
           </span>
           {badge}
         </div>
@@ -104,7 +99,7 @@ export function LocalPassLogo({ size = 36, showSubtitle = false, subtitle = '', 
             style={{
               fontSize: '0.7rem',
               fontWeight: 500,
-              color: isLight ? 'rgba(255,255,255,0.8)' : 'var(--text-muted)',
+              color: isLight ? 'rgba(255,255,255,0.78)' : 'var(--text-muted)',
               marginTop: '3px',
               lineHeight: 1.1,
               whiteSpace: 'nowrap',
