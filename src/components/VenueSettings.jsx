@@ -1,11 +1,11 @@
 import React, { useState, useEffect } from 'react';
-import { MapPin, Navigation, Save, ShieldCheck, Check, AlertTriangle, PlusCircle, Building, Lock, LogIn } from 'lucide-react';
+import { Navigation, Save, Check, AlertTriangle, PlusCircle, Building2, Lock, LogIn, MapPin, ShieldCheck, Pencil } from 'lucide-react';
 import { MapPicker } from './MapPicker';
 import { API_BASE_URL } from '../config';
 
 export function VenueSettings({ token, venue, venues = [], onVenueUpdated, onSelectVenue, onOpenAuth, initialIsCreatingNew = false }) {
   const [isCreatingNew, setIsCreatingNew] = useState(initialIsCreatingNew);
-  
+
   const [name, setName] = useState(venue ? venue.name : '');
   const [address, setAddress] = useState(venue ? venue.address : '');
   const [latitude, setLatitude] = useState(venue ? venue.latitude : 6.2442);
@@ -16,14 +16,12 @@ export function VenueSettings({ token, venue, venues = [], onVenueUpdated, onSel
   const [message, setMessage] = useState(null);
   const [gettingLocation, setGettingLocation] = useState(false);
 
-  // Sync state when initialIsCreatingNew prop changes
   useEffect(() => {
     if (initialIsCreatingNew) {
       startNewVenue();
     }
   }, [initialIsCreatingNew]);
 
-  // Sync state when selected venue changes
   useEffect(() => {
     if (venue && !isCreatingNew) {
       setName(venue.name);
@@ -56,7 +54,7 @@ export function VenueSettings({ token, venue, venues = [], onVenueUpdated, onSel
         setLatitude(pos.coords.latitude);
         setLongitude(pos.coords.longitude);
         setGettingLocation(false);
-        setMessage({ type: 'success', text: '¡Coordenadas GPS actualizadas con tu ubicación actual!' });
+        setMessage({ type: 'success', text: 'Coordenadas GPS actualizadas con tu ubicación actual.' });
       },
       (err) => {
         setGettingLocation(false);
@@ -98,7 +96,7 @@ export function VenueSettings({ token, venue, venues = [], onVenueUpdated, onSel
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Error al guardar el local');
 
-      setMessage({ type: 'success', text: isCreatingNew ? '¡Nuevo local registrado con éxito!' : '¡Configuración del local actualizada con éxito!' });
+      setMessage({ type: 'success', text: isCreatingNew ? 'Nuevo local registrado con éxito.' : 'Configuración del local actualizada con éxito.' });
       const wasCreatingNew = isCreatingNew;
       setIsCreatingNew(false);
       if (onVenueUpdated) onVenueUpdated(data, wasCreatingNew);
@@ -109,22 +107,25 @@ export function VenueSettings({ token, venue, venues = [], onVenueUpdated, onSel
     }
   };
 
-  // If user is not logged in, prompt clean login without any "demo/read-only" text
   if (!token) {
     return (
-      <div className="glass-card" style={{ padding: '3rem 2rem', textAlign: 'center', maxWidth: 540, margin: '3rem auto' }}>
-        <div style={{ width: 60, height: 60, borderRadius: '50%', background: 'rgba(99, 102, 241, 0.15)', border: '1px solid rgba(99, 102, 241, 0.3)', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 1rem auto' }}>
-          <Lock size={28} color="#6366f1" />
+      <div className="surface-card" style={{ padding: '2.75rem 2rem', textAlign: 'center', maxWidth: 500, margin: '2rem auto', borderRadius: '20px' }}>
+        <div style={{
+          width: 56, height: 56, borderRadius: '16px', background: 'var(--primary-soft)',
+          color: 'var(--primary)', display: 'flex', alignItems: 'center', justifyContent: 'center',
+          margin: '0 auto 1rem'
+        }}>
+          <Lock size={26} />
         </div>
-        <h2 style={{ fontSize: '1.4rem', fontWeight: 800, marginBottom: '0.5rem' }}>
-          Gestión de Locales Comercial
+        <h2 style={{ fontSize: '1.35rem', fontWeight: 800, marginBottom: '0.5rem' }}>
+          Gestión de locales
         </h2>
-        <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem', lineHeight: '1.5', marginBottom: '1.5rem' }}>
-          Inicia sesión con tu cuenta de administrador de local para crear nuevas sedes y ajustar el mapa de geolocalización.
+        <p style={{ color: 'var(--text-muted)', fontSize: '0.92rem', lineHeight: '1.55', marginBottom: '1.5rem' }}>
+          Inicia sesión con tu cuenta para crear nuevas sedes y ajustar el mapa de geolocalización.
         </p>
         {onOpenAuth && (
-          <button onClick={onOpenAuth} className="btn-primary" style={{ width: 'auto', padding: '10px 24px', margin: '0 auto' }}>
-            <LogIn size={16} /> Iniciar Sesión / Registrarse
+          <button type="button" onClick={onOpenAuth} className="btn-primary" style={{ width: 'auto', padding: '11px 24px' }}>
+            <LogIn size={16} /> Iniciar sesión o registrarse
           </button>
         )}
       </div>
@@ -132,10 +133,21 @@ export function VenueSettings({ token, venue, venues = [], onVenueUpdated, onSel
   }
 
   return (
-    <div style={{ maxWidth: '750px', margin: '0 auto', padding: '1rem' }}>
+    <div style={{ maxWidth: '820px', margin: '0 auto', width: '100%' }}>
 
-      {/* Mode Selector Tabs: Editar vs Crear Nuevo */}
-      <div style={{ display: 'flex', gap: '10px', marginBottom: '1.25rem' }}>
+      {/* Mode Switcher Segmented Control */}
+      <div
+        style={{
+          display: 'grid',
+          gridTemplateColumns: '1fr 1fr',
+          gap: '6px',
+          background: 'var(--bg-subtle)',
+          border: '1px solid var(--border)',
+          padding: '5px',
+          borderRadius: '14px',
+          marginBottom: '1.15rem'
+        }}
+      >
         <button
           type="button"
           onClick={() => {
@@ -148,106 +160,119 @@ export function VenueSettings({ token, venue, venues = [], onVenueUpdated, onSel
               setGeofenceRadius(venue.geofence_radius);
             }
           }}
-          className={!isCreatingNew ? 'btn-primary' : 'btn-secondary'}
-          style={{ flex: 1, padding: '12px 16px', fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }}
+          style={{
+            display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '7px',
+            padding: '10px 14px', borderRadius: '10px', border: 'none',
+            fontFamily: 'var(--font-body)', fontSize: '0.88rem', fontWeight: 600,
+            cursor: 'pointer', transition: 'all 0.16s ease',
+            background: !isCreatingNew ? 'var(--bg-surface)' : 'transparent',
+            color: !isCreatingNew ? 'var(--primary)' : 'var(--text-muted)',
+            boxShadow: !isCreatingNew ? 'var(--shadow-sm)' : 'none'
+          }}
         >
-          <Building size={16} /> ✏️ Editar Local Existente
+          <Pencil size={15} /> Editar local
         </button>
 
         <button
           type="button"
           onClick={startNewVenue}
-          className={isCreatingNew ? 'btn-primary' : 'btn-secondary'}
           style={{
-            flex: 1,
-            padding: '12px 16px',
-            fontWeight: 700,
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            gap: '8px',
-            borderColor: isCreatingNew ? '#10b981' : 'rgba(16, 185, 129, 0.4)',
-            background: isCreatingNew ? 'linear-gradient(135deg, #10b981, #059669)' : undefined,
-            color: '#ffffff'
+            display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '7px',
+            padding: '10px 14px', borderRadius: '10px', border: 'none',
+            fontFamily: 'var(--font-body)', fontSize: '0.88rem', fontWeight: 600,
+            cursor: 'pointer', transition: 'all 0.16s ease',
+            background: isCreatingNew ? 'var(--bg-surface)' : 'transparent',
+            color: isCreatingNew ? 'var(--emerald)' : 'var(--text-muted)',
+            boxShadow: isCreatingNew ? 'var(--shadow-sm)' : 'none'
           }}
         >
-          <PlusCircle size={16} /> ➕ Registrar Nuevo Local
+          <PlusCircle size={15} /> Nuevo local
         </button>
       </div>
 
-      {/* Venues Selector Header (only visible when in Edit mode and multiple venues exist) */}
-      {!isCreatingNew && venues.length > 0 && (
-        <div className="glass-card" style={{ padding: '1rem 1.5rem', marginBottom: '1.5rem', border: '1px solid rgba(99, 102, 241, 0.3)' }}>
-          <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)', display: 'block', marginBottom: '6px' }}>
-            Selecciona qué local deseas editar:
+      {/* Venue Selector Pills */}
+      {!isCreatingNew && venues.length > 1 && (
+        <div className="surface-card" style={{ padding: '1rem 1.25rem', marginBottom: '1.15rem' }}>
+          <span style={{ fontSize: '0.78rem', fontWeight: 600, color: 'var(--text-muted)', display: 'block', marginBottom: '8px' }}>
+            Elige el local que deseas editar
           </span>
           <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
-            {venues.map((v) => (
-              <button
-                key={v.id}
-                type="button"
-                onClick={() => { setIsCreatingNew(false); onSelectVenue(v); }}
-                className={venue?.id === v.id ? 'btn-primary' : 'btn-secondary'}
-                style={{ padding: '6px 14px', fontSize: '0.85rem' }}
-              >
-                🏢 {v.name}
-              </button>
-            ))}
+            {venues.map((v) => {
+              const isSelected = venue?.id === v.id;
+              return (
+                <button
+                  key={v.id}
+                  type="button"
+                  onClick={() => { setIsCreatingNew(false); onSelectVenue(v); }}
+                  className="btn-secondary"
+                  style={{
+                    padding: '6px 13px', fontSize: '0.82rem', borderRadius: '999px',
+                    background: isSelected ? 'var(--primary-soft)' : 'var(--bg-surface)',
+                    color: isSelected ? 'var(--primary)' : 'var(--text-secondary)',
+                    borderColor: isSelected ? '#93c5fd' : 'var(--border-strong)'
+                  }}
+                >
+                  <Building2 size={14} /> {v.name}
+                </button>
+              );
+            })}
           </div>
         </div>
       )}
 
-      {/* Banner de alerta de modo */}
+      {/* New Venue Banner */}
       {isCreatingNew && (
         <div style={{
-          padding: '12px 16px',
+          padding: '12px 15px',
           borderRadius: '12px',
-          marginBottom: '1.25rem',
-          background: 'rgba(16, 185, 129, 0.12)',
-          border: '1px solid #10b981',
-          color: '#34d399',
-          fontSize: '0.9rem',
+          marginBottom: '1.15rem',
+          background: 'var(--emerald-soft)',
+          border: '1px solid var(--emerald-border)',
+          color: '#065f46',
+          fontSize: '0.86rem',
           display: 'flex',
           alignItems: 'center',
           gap: '10px'
         }}>
-          <PlusCircle size={20} />
-          <div>
-            <strong>Modo: Creando un Local Nuevo.</strong> Este local tendrá su propio código QR independiente y sus propias estadísticas en el Dashboard.
-          </div>
+          <PlusCircle size={19} color="var(--emerald)" style={{ flexShrink: 0 }} />
+          <span>
+            <strong>Creando un local nuevo.</strong> Tendrá su propio código QR y estadísticas independientes.
+          </span>
         </div>
       )}
 
-      <div className="glass-card" style={{ padding: '2rem' }}>
-        <h1 className="gradient-text" style={{ fontSize: '1.6rem', fontWeight: 800, marginBottom: '0.25rem' }}>
-          {isCreatingNew ? 'Registrar Nuevo Local Comercial' : `Configuración de ${name || 'Local'}`}
+      {/* Form Card */}
+      <div className="surface-card" style={{ padding: '1.75rem' }}>
+        <h1 style={{ fontSize: '1.4rem', fontWeight: 800, marginBottom: '0.25rem' }}>
+          {isCreatingNew ? 'Registrar nuevo local' : `Configurar ${name || 'local'}`}
         </h1>
         <p style={{ color: 'var(--text-muted)', fontSize: '0.88rem', marginBottom: '1.5rem' }}>
-          Define el nombre, la dirección y usa el **mapa interactivo** para ubicar el local y establecer el radio de geocerca anti-fraude.
+          Define los datos básicos, ubica tu negocio en el mapa y elige el radio de validación GPS.
         </p>
 
         {message && (
           <div style={{
-            padding: '12px 16px',
-            borderRadius: '10px',
+            padding: '11px 14px',
+            borderRadius: '11px',
             marginBottom: '1.25rem',
-            background: message.type === 'success' ? 'rgba(16, 185, 129, 0.15)' : 'rgba(239, 68, 68, 0.15)',
-            border: `1px solid ${message.type === 'success' ? '#10b981' : '#ef4444'}`,
-            color: message.type === 'success' ? '#34d399' : '#f87171',
-            fontSize: '0.88rem',
+            background: message.type === 'success' ? 'var(--emerald-soft)' : 'var(--red-soft)',
+            border: `1px solid ${message.type === 'success' ? 'var(--emerald-border)' : 'var(--red-border)'}`,
+            color: message.type === 'success' ? '#065f46' : 'var(--red)',
+            fontSize: '0.86rem',
+            fontWeight: 500,
             display: 'flex',
             alignItems: 'center',
             gap: '8px'
           }}>
-            {message.type === 'success' ? <Check size={18} /> : <AlertTriangle size={18} />}
-            {message.text}
+            {message.type === 'success' ? <Check size={17} /> : <AlertTriangle size={17} />}
+            <span>{message.text}</span>
           </div>
         )}
 
         <form onSubmit={handleSubmit}>
-          
+
           <div style={{ marginBottom: '1rem' }}>
-            <label className="input-label">Nombre del Local Comercial *</label>
+            <label className="input-label">Nombre del local *</label>
             <input
               type="text"
               required
@@ -258,8 +283,8 @@ export function VenueSettings({ token, venue, venues = [], onVenueUpdated, onSel
             />
           </div>
 
-          <div style={{ marginBottom: '1rem' }}>
-            <label className="input-label">Dirección Física *</label>
+          <div style={{ marginBottom: '1.35rem' }}>
+            <label className="input-label">Dirección física *</label>
             <input
               type="text"
               required
@@ -271,19 +296,20 @@ export function VenueSettings({ token, venue, venues = [], onVenueUpdated, onSel
           </div>
 
           {/* Interactive Map Picker */}
-          <div style={{ marginBottom: '1.5rem' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
-              <label className="input-label" style={{ marginBottom: 0 }}>
-                📍 Ubicación Exacta en el Mapa (Haz clic o arrastra el pin)
+          <div style={{ marginBottom: '1.35rem' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px', marginBottom: '8px' }}>
+              <label className="input-label" style={{ marginBottom: 0, display: 'flex', alignItems: 'center', gap: '5px' }}>
+                <MapPin size={14} color="var(--primary)" /> Ubicación exacta en el mapa
               </label>
               <button
                 type="button"
                 onClick={handleGetCurrentLocation}
                 disabled={gettingLocation}
                 className="btn-secondary"
-                style={{ fontSize: '0.75rem', padding: '4px 10px' }}
+                style={{ fontSize: '0.78rem', padding: '5px 11px' }}
               >
-                {gettingLocation ? 'Obteniendo GPS...' : '📍 Usar mi GPS Actual'}
+                <Navigation size={13} color="var(--primary)" />
+                {gettingLocation ? 'Obteniendo GPS...' : 'Usar mi ubicación actual'}
               </button>
             </div>
 
@@ -298,14 +324,15 @@ export function VenueSettings({ token, venue, venues = [], onVenueUpdated, onSel
             />
           </div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem', marginBottom: '1rem' }}>
+          {/* Coordinates */}
+          <div className="coords-grid" style={{ marginBottom: '1.35rem' }}>
             <div>
               <label className="input-label">Latitud</label>
               <input
                 type="number"
                 step="any"
                 required
-                className="input-field"
+                className="input-field tabular-nums"
                 value={latitude}
                 onChange={(e) => setLatitude(e.target.value)}
               />
@@ -317,39 +344,54 @@ export function VenueSettings({ token, venue, venues = [], onVenueUpdated, onSel
                 type="number"
                 step="any"
                 required
-                className="input-field"
+                className="input-field tabular-nums"
                 value={longitude}
                 onChange={(e) => setLongitude(e.target.value)}
               />
             </div>
           </div>
 
-          <div style={{ marginBottom: '1.75rem' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '6px' }}>
-              <label className="input-label">Radio de Seguridad de la Geocerca</label>
-              <span className="badge badge-green">{geofenceRadius} metros</span>
+          {/* Geofence Radius Slider */}
+          <div style={{
+            marginBottom: '1.75rem',
+            background: 'var(--bg-subtle)',
+            border: '1px solid var(--border)',
+            borderRadius: '14px',
+            padding: '1rem 1.15rem'
+          }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px', gap: '8px' }}>
+              <label className="input-label" style={{ marginBottom: 0, display: 'flex', alignItems: 'center', gap: '6px' }}>
+                <ShieldCheck size={15} color="var(--emerald)" /> Radio de geocerca anti-fraude
+              </label>
+              <span className="badge badge-green tabular-nums" style={{ fontSize: '0.8rem', padding: '4px 10px' }}>
+                {geofenceRadius} metros
+              </span>
             </div>
             <input
               type="range"
               min="15"
               max="300"
               step="5"
-              className="input-field"
+              className="range-slider"
               value={geofenceRadius}
               onChange={(e) => setGeofenceRadius(e.target.value)}
-              style={{ cursor: 'pointer', accentColor: '#6366f1' }}
             />
-            <p style={{ fontSize: '0.78rem', color: 'var(--text-muted)', marginTop: '4px' }}>
-              Los clientes deben estar físicamente a menos de <strong>{geofenceRadius} metros</strong> del local para registrar sus idas.
+            <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.72rem', color: 'var(--text-subtle)', marginTop: '6px' }}>
+              <span>15m</span>
+              <span>150m</span>
+              <span>300m</span>
+            </div>
+            <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginTop: '8px' }}>
+              Los clientes deben estar a menos de <strong style={{ color: 'var(--text-main)' }}>{geofenceRadius} metros</strong> del local para registrar su visita.
             </p>
           </div>
 
-          <div style={{ display: 'flex', gap: '10px' }}>
-            <button type="submit" disabled={saving} className="btn-primary">
-              <Save size={18} /> {saving ? 'Guardando...' : isCreatingNew ? 'Crear Nuevo Local' : 'Guardar Cambios del Local'}
+          <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
+            <button type="submit" disabled={saving} className="btn-primary" style={{ flex: '2 1 200px', width: 'auto', padding: '12px 22px' }}>
+              <Save size={17} /> {saving ? 'Guardando...' : isCreatingNew ? 'Crear nuevo local' : 'Guardar cambios'}
             </button>
             {isCreatingNew && (
-              <button type="button" onClick={() => setIsCreatingNew(false)} className="btn-secondary">
+              <button type="button" onClick={() => setIsCreatingNew(false)} className="btn-secondary" style={{ flex: '1 1 110px' }}>
                 Cancelar
               </button>
             )}

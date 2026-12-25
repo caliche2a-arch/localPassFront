@@ -1,5 +1,8 @@
 import React, { useState, useEffect } from 'react';
-import { LayoutDashboard, Smartphone, QrCode, Settings, Headphones, LogIn, LogOut, ShieldCheck, MapPin, Sparkles, UserCheck, Building, Crown, DollarSign } from 'lucide-react';
+import {
+  LayoutDashboard, QrCode, Headphones, LogIn, LogOut,
+  UserCheck, Crown, Store
+} from 'lucide-react';
 import { Dashboard } from './components/Dashboard';
 import { SuperAdminDashboard } from './components/SuperAdminDashboard';
 import { PublicCheckIn } from './components/PublicCheckIn';
@@ -7,6 +10,7 @@ import { NfcQrGenerator } from './components/NfcQrGenerator';
 import { VenueSettings } from './components/VenueSettings';
 import { SupportSection } from './components/SupportSection';
 import { AuthModal } from './components/AuthModal';
+import { LocalPassLogo } from './components/LocalPassLogo';
 import { API_BASE_URL } from './config';
 
 export default function App() {
@@ -94,121 +98,95 @@ export default function App() {
     return currentVenue ? currentVenue.slug : 'cafe-gourmet-central';
   };
 
+  const navItems = isSuperAdmin
+    ? [
+        { id: 'superadmin', label: 'Clientes', icon: Crown, isAdmin: true },
+        { id: 'support', label: 'Soporte', icon: Headphones }
+      ]
+    : [
+        { id: 'dashboard', label: 'Inicio', icon: LayoutDashboard },
+        { id: 'checkin', label: 'Check-in', icon: UserCheck, hash: `#/checkin/${getSlugFromHash()}` },
+        { id: 'nfc-qr', label: 'QR y NFC', icon: QrCode },
+        { id: 'settings', label: 'Mi local', icon: Store },
+        { id: 'support', label: 'Soporte', icon: Headphones }
+      ];
+
+  const handleNavClick = (item) => {
+    setActiveTab(item.id);
+    window.location.hash = item.hash || '';
+  };
+
+  const userInitial = (user?.name || 'A').trim().charAt(0).toUpperCase();
+
   return (
-    <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
-      
-      {/* Top Navbar */}
-      <header className="glass-card" style={{ borderRadius: 0, borderTop: 0, borderLeft: 0, borderRight: 0, padding: '0.85rem 1.5rem', position: 'sticky', top: 0, zIndex: 100 }}>
-        <div style={{ maxWidth: '1200px', margin: '0 auto', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-          
-          {/* Logo & Brand */}
-          <div 
-            onClick={() => { setActiveTab(isSuperAdmin ? 'superadmin' : 'dashboard'); window.location.hash = ''; }} 
-            style={{ display: 'flex', alignItems: 'center', gap: '12px', cursor: 'pointer' }}
-          >
-            <div style={{ width: 42, height: 42, borderRadius: '14px', background: 'linear-gradient(135deg, #6366f1, #ec4899)', display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 4px 18px rgba(99, 102, 241, 0.45)' }}>
-              <Building size={24} color="#ffffff" />
-            </div>
-            <div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <span className="gradient-text" style={{ fontSize: '1.2rem', fontWeight: 800, fontFamily: 'var(--font-heading)', lineHeight: 1 }}>
-                  LocalPass
+    <div className="app-shell">
+
+      {/* Clean Sticky Header */}
+      <header className="app-header">
+        <div className="app-header-inner">
+
+          {/* New Brand Logo */}
+          <LocalPassLogo
+            size={36}
+            onClick={() => { setActiveTab(isSuperAdmin ? 'superadmin' : 'dashboard'); window.location.hash = ''; }}
+            badge={
+              isSuperAdmin ? (
+                <span className="badge badge-amber" style={{ fontSize: '0.64rem', padding: '2px 7px' }}>
+                  Admin
                 </span>
-                {isSuperAdmin ? (
-                  <span className="badge badge-amber" style={{ fontSize: '0.62rem' }}>
-                    <Crown size={9} /> SuperAdmin
-                  </span>
-                ) : (
-                  <span className="badge badge-green" style={{ fontSize: '0.62rem' }}>Activo</span>
-                )}
-              </div>
-              <span style={{ fontSize: '0.68rem', color: 'var(--text-muted)', letterSpacing: '0.02em', lineHeight: 1, display: 'block', marginTop: '2px' }}>
-                {isSuperAdmin ? 'Panel de Administración General' : 'Registro de clientes para tu local'}
-              </span>
-            </div>
-          </div>
+              ) : null
+            }
+          />
 
-          {/* Desktop Nav Items */}
-          <nav style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-            {isSuperAdmin ? (
-              // Vista Exclusiva del Administrador: Sólo Gestión Clientes y Soporte
-              <>
+          {/* Centered Segmented Desktop Navigation */}
+          <nav className="desktop-nav" aria-label="Navegación principal">
+            {navItems.map((item) => {
+              const Icon = item.icon;
+              const isActive = activeTab === item.id;
+              return (
                 <button
-                  onClick={() => { setActiveTab('superadmin'); window.location.hash = ''; }}
-                  className={activeTab === 'superadmin' ? 'btn-primary' : 'btn-secondary'}
-                  style={{ padding: '8px 16px', fontSize: '0.85rem', whiteSpace: 'nowrap', width: 'auto', borderColor: 'rgba(245, 158, 11, 0.4)' }}
+                  key={item.id}
+                  type="button"
+                  onClick={() => handleNavClick(item)}
+                  className={`nav-pill ${isActive ? (item.isAdmin ? 'active-admin' : 'active') : ''}`}
                 >
-                  <Crown size={16} color="#fbbf24" /> Gestión de Clientes (Admin)
+                  <Icon size={15} strokeWidth={isActive ? 2.3 : 2} />
+                  <span>{item.label}</span>
                 </button>
-
-                <button
-                  onClick={() => { setActiveTab('support'); window.location.hash = ''; }}
-                  className={activeTab === 'support' ? 'btn-primary' : 'btn-secondary'}
-                  style={{ padding: '8px 16px', fontSize: '0.85rem', whiteSpace: 'nowrap', width: 'auto' }}
-                >
-                  <Headphones size={16} color="#10b981" /> Soporte
-                </button>
-              </>
-            ) : (
-              // Vista Normal para Dueños de Locales
-              <>
-                <button
-                  onClick={() => { setActiveTab('dashboard'); window.location.hash = ''; }}
-                  className={activeTab === 'dashboard' ? 'btn-primary' : 'btn-secondary'}
-                  style={{ padding: '8px 16px', fontSize: '0.85rem', whiteSpace: 'nowrap', width: 'auto' }}
-                >
-                  <LayoutDashboard size={16} /> Dashboard de Visitas
-                </button>
-
-                <button
-                  onClick={() => { setActiveTab('checkin'); window.location.hash = `#/checkin/${getSlugFromHash()}`; }}
-                  className={activeTab === 'checkin' ? 'btn-primary' : 'btn-secondary'}
-                  style={{ padding: '8px 16px', fontSize: '0.85rem', whiteSpace: 'nowrap', width: 'auto', borderColor: activeTab === 'checkin' ? undefined : 'rgba(16, 185, 129, 0.4)' }}
-                >
-                  <UserCheck size={16} color="#34d399" /> Check-in NFC
-                </button>
-
-                <button
-                  onClick={() => { setActiveTab('nfc-qr'); window.location.hash = ''; }}
-                  className={activeTab === 'nfc-qr' ? 'btn-primary' : 'btn-secondary'}
-                  style={{ padding: '8px 16px', fontSize: '0.85rem', whiteSpace: 'nowrap', width: 'auto' }}
-                >
-                  <QrCode size={16} /> Mi QR y NFC
-                </button>
-
-                <button
-                  onClick={() => { setActiveTab('settings'); window.location.hash = ''; }}
-                  className={activeTab === 'settings' ? 'btn-primary' : 'btn-secondary'}
-                  style={{ padding: '8px 16px', fontSize: '0.85rem', whiteSpace: 'nowrap', width: 'auto' }}
-                >
-                  <Building size={16} /> Mi Local
-                </button>
-
-                <button
-                  onClick={() => { setActiveTab('support'); window.location.hash = ''; }}
-                  className={activeTab === 'support' ? 'btn-primary' : 'btn-secondary'}
-                  style={{ padding: '8px 16px', fontSize: '0.85rem', whiteSpace: 'nowrap', width: 'auto' }}
-                >
-                  <Headphones size={16} color="#10b981" /> Soporte
-                </button>
-              </>
-            )}
+              );
+            })}
           </nav>
 
-          {/* Auth Button */}
-          <div className="header-user-section" style={{ flexShrink: 0 }}>
+          {/* User / Auth Actions */}
+          <div className="header-user-section">
             {token ? (
-              <div style={{ display: 'flex', alignItems: 'center', gap: '12px', justifyContent: 'space-between', width: '100%' }}>
-                <span style={{ fontSize: '0.85rem', color: isSuperAdmin ? '#fbbf24' : 'var(--text-muted)', fontWeight: isSuperAdmin ? 700 : 500, whiteSpace: 'nowrap' }}>
-                  👤 {user?.name || 'Administrador'}
-                </span>
-                <button onClick={handleLogout} className="btn-secondary" style={{ padding: '8px 14px', fontSize: '0.82rem', whiteSpace: 'nowrap', width: 'auto' }}>
-                  <LogOut size={14} /> Salir
+              <>
+                <div className="user-chip" title={user?.name || 'Administrador'}>
+                  <div className={`user-avatar ${isSuperAdmin ? 'admin' : ''}`}>
+                    {userInitial}
+                  </div>
+                  <span className="user-name-text">{user?.name || 'Administrador'}</span>
+                </div>
+                <button
+                  type="button"
+                  onClick={handleLogout}
+                  className="btn-secondary"
+                  style={{ padding: '7px 12px', fontSize: '0.82rem' }}
+                  aria-label="Cerrar sesión"
+                >
+                  <LogOut size={15} />
+                  <span className="hide-on-xs">Salir</span>
                 </button>
-              </div>
+              </>
             ) : (
-              <button onClick={() => setIsAuthOpen(true)} className="btn-primary" style={{ padding: '8px 20px', fontSize: '0.88rem', whiteSpace: 'nowrap', width: 'auto' }}>
-                <LogIn size={16} /> Ingresar
+              <button
+                type="button"
+                onClick={() => setIsAuthOpen(true)}
+                className="btn-primary"
+                style={{ width: 'auto', padding: '8px 18px', fontSize: '0.86rem' }}
+              >
+                <LogIn size={15} />
+                <span>Ingresar</span>
               </button>
             )}
           </div>
@@ -217,7 +195,7 @@ export default function App() {
       </header>
 
       {/* Main Content Area */}
-      <main style={{ flex: 1, padding: '1.5rem 1rem' }}>
+      <main className="app-main">
 
         {activeTab === 'superadmin' && isSuperAdmin && (
           <SuperAdminDashboard
@@ -273,7 +251,6 @@ export default function App() {
                   .then(r => r.json())
                   .then(data => {
                     setVenues(data);
-                    // Si es un local nuevo, seleccionarlo; si es edición, actualizar el actual
                     const updated = data.find(v => v.id === newVenue.id) || newVenue;
                     setCurrentVenue(updated);
                   });
@@ -290,20 +267,41 @@ export default function App() {
 
       </main>
 
-      {/* Footer */}
-      <footer className="glass-card" style={{ borderRadius: 0, borderBottom: 0, borderLeft: 0, borderRight: 0, padding: '1.1rem 1.5rem', textAlign: 'center', fontSize: '0.8rem', color: 'var(--text-muted)' }}>
-        <div style={{ maxWidth: '1200px', margin: '0 auto', display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '10px' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <div style={{ width: 22, height: 22, borderRadius: '7px', background: 'linear-gradient(135deg, #6366f1, #ec4899)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-              <Building size={13} color="#fff" />
-            </div>
-            <span><strong style={{ color: '#a5b4fc' }}>LocalPass</strong> · Registro inteligente de clientes para tu local · © 2026</span>
+      {/* Clean Desktop Footer */}
+      <footer className="app-footer">
+        <div className="app-footer-inner">
+          <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+            <LocalPassLogo size={24} />
+            <span style={{ color: 'var(--text-subtle)' }}>·</span>
+            <span>Registro inteligente de visitas para tu local · © 2026</span>
           </div>
           <div>
-            Soporte: <a href="tel:3183763021" style={{ color: '#a5b4fc', textDecoration: 'none', fontWeight: 600 }}>318 376 3021</a>
+            Soporte directo:{' '}
+            <a href="tel:3183763021" style={{ color: 'var(--primary)', textDecoration: 'none', fontWeight: 600 }}>
+              318 376 3021
+            </a>
           </div>
         </div>
       </footer>
+
+      {/* Mobile Native-Style Bottom Navigation Bar */}
+      <nav className="mobile-bottom-nav" aria-label="Navegación móvil">
+        {navItems.map((item) => {
+          const Icon = item.icon;
+          const isActive = activeTab === item.id;
+          return (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => handleNavClick(item)}
+              className={`mobile-nav-item ${isActive ? (item.isAdmin ? 'active-admin' : 'active') : ''}`}
+            >
+              <Icon size={20} strokeWidth={isActive ? 2.3 : 1.9} />
+              <span>{item.label}</span>
+            </button>
+          );
+        })}
+      </nav>
 
       {/* Login Modal */}
       <AuthModal

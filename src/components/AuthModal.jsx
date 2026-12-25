@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
-import { User, Lock, Mail, LogIn, UserPlus, X, Sparkles, KeyRound, Phone, CheckCircle, AlertTriangle } from 'lucide-react';
+import { User, Lock, Mail, LogIn, UserPlus, X, KeyRound, Phone, CheckCircle, AlertTriangle } from 'lucide-react';
 import { API_BASE_URL } from '../config';
+import { LocalPassMark } from './LocalPassLogo';
 
 export function AuthModal({ isOpen, onClose, onLoginSuccess }) {
   const [mode, setMode] = useState('login'); // 'login' | 'register' | 'forgot'
@@ -71,54 +72,72 @@ export function AuthModal({ isOpen, onClose, onLoginSuccess }) {
   };
 
   return (
-    <div style={{
-      position: 'fixed',
-      inset: 0,
-      zIndex: 1000,
-      background: 'rgba(5, 8, 15, 0.85)',
-      backdropFilter: 'blur(8px)',
-      display: 'flex',
-      alignItems: 'center',
-      justifyContent: 'center',
-      padding: '1rem'
-    }}>
-      
-      <div className="glass-card" style={{ width: '100%', maxWidth: '440px', padding: '2rem', position: 'relative' }}>
-        
+    <div className="modal-backdrop" onClick={onClose}>
+      <div
+        className="surface-card"
+        onClick={(e) => e.stopPropagation()}
+        style={{
+          width: '100%',
+          maxWidth: '430px',
+          padding: '2rem 1.75rem',
+          position: 'relative',
+          borderRadius: '22px',
+          boxShadow: 'var(--shadow-lg)'
+        }}
+      >
+
         <button
+          type="button"
           onClick={onClose}
-          style={{ position: 'absolute', top: 16, right: 16, background: 'none', border: 'none', color: 'var(--text-muted)', cursor: 'pointer' }}
+          style={{
+            position: 'absolute', top: 14, right: 14,
+            background: 'var(--bg-subtle)', border: 'none', borderRadius: '8px',
+            color: 'var(--text-muted)', cursor: 'pointer', padding: '6px',
+            display: 'flex', alignItems: 'center', justifyContent: 'center'
+          }}
+          aria-label="Cerrar"
         >
-          <X size={20} />
+          <X size={18} />
         </button>
 
         <div style={{ textAlign: 'center', marginBottom: '1.5rem' }}>
-          <div style={{ width: 50, height: 50, borderRadius: '50%', background: 'linear-gradient(135deg, #6366f1, #ec4899)', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 0.75rem auto' }}>
-            <Sparkles size={24} color="#ffffff" />
+          <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '0.85rem' }}>
+            <LocalPassMark size={48} />
           </div>
-          <h2 style={{ fontSize: '1.4rem', fontWeight: 800 }} className="gradient-text">
-            {mode === 'register' ? 'Crear Cuenta de Local' : mode === 'forgot' ? 'Recuperar Contraseña' : 'Iniciar Sesión'}
+          <h2 style={{ fontSize: '1.4rem', fontWeight: 800, margin: 0 }}>
+            {mode === 'register' ? 'Crear cuenta de local' : mode === 'forgot' ? 'Recuperar contraseña' : 'Bienvenido a LocalPass'}
           </h2>
-          <p style={{ fontSize: '0.82rem', color: 'var(--text-muted)', marginTop: '4px' }}>
-            {mode === 'register' ? 'Plan Básico de Plataforma y Gestión de Visitas' : mode === 'forgot' ? 'Ingresa tu correo y nueva contraseña' : 'Accede al panel de control de tu local'}
+          <p style={{ fontSize: '0.86rem', color: 'var(--text-muted)', marginTop: '5px' }}>
+            {mode === 'register'
+              ? 'Activa tu Plan Básico y gestiona tus visitas'
+              : mode === 'forgot'
+                ? 'Ingresa tu correo y define tu nueva contraseña'
+                : 'Inicia sesión para ver el panel de tu negocio'}
           </p>
         </div>
 
         {/* Success Alert */}
         {successMessage && (
-          <div style={{ background: 'rgba(16, 185, 129, 0.15)', border: '1px solid #10b981', color: '#34d399', padding: '12px', borderRadius: '10px', fontSize: '0.85rem', marginBottom: '1rem', display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <CheckCircle size={18} /> {successMessage}
+          <div style={{
+            background: 'var(--emerald-soft)', border: '1px solid var(--emerald-border)',
+            color: '#065f46', padding: '11px 13px', borderRadius: '11px',
+            fontSize: '0.84rem', marginBottom: '1rem', display: 'flex', alignItems: 'center', gap: '8px'
+          }}>
+            <CheckCircle size={17} color="var(--emerald)" /> {successMessage}
           </div>
         )}
 
-        {/* Payment Blocked Warning Alert */}
+        {/* Payment Blocked Alert */}
         {paymentBlocked ? (
-          <div className="glass-card" style={{ padding: '1.25rem', textAlign: 'center', marginBottom: '1.25rem', border: '1px solid rgba(245, 158, 11, 0.5)', background: 'rgba(245, 158, 11, 0.1)' }}>
-            <AlertTriangle size={32} color="#fbbf24" style={{ margin: '0 auto 0.5rem' }} />
-            <h3 style={{ color: '#fbbf24', fontSize: '1.05rem', marginBottom: '0.5rem' }}>
-              Cuenta Inactiva por Pago Pendiente
+          <div style={{
+            padding: '1.35rem', textAlign: 'center', marginBottom: '1rem',
+            borderRadius: '14px', border: '1px solid var(--amber-border)', background: 'var(--amber-soft)'
+          }}>
+            <AlertTriangle size={32} color="var(--amber)" style={{ margin: '0 auto 0.5rem', display: 'block' }} />
+            <h3 style={{ color: '#92400e', fontSize: '1.05rem', fontWeight: 700, marginBottom: '0.45rem' }}>
+              Cuenta inactiva por pago pendiente
             </h3>
-            <p style={{ fontSize: '0.83rem', color: 'var(--text-muted)', lineHeight: '1.4', marginBottom: '1rem' }}>
+            <p style={{ fontSize: '0.84rem', color: '#b45309', lineHeight: '1.5', marginBottom: '1rem' }}>
               {error}
             </p>
             <a
@@ -126,13 +145,17 @@ export function AuthModal({ isOpen, onClose, onLoginSuccess }) {
               target="_blank"
               rel="noopener noreferrer"
               className="btn-primary btn-whatsapp"
-              style={{ textDecoration: 'none', display: 'inline-flex', padding: '10px 16px', fontSize: '0.85rem' }}
+              style={{ width: 'auto', padding: '10px 18px', fontSize: '0.85rem' }}
             >
-              <Phone size={14} /> Renovar en WhatsApp (3183763021)
+              <Phone size={15} /> Renovar en WhatsApp (318 376 3021)
             </a>
           </div>
         ) : error && (
-          <div style={{ background: 'rgba(239, 68, 68, 0.15)', border: '1px solid #ef4444', color: '#f87171', padding: '10px 14px', borderRadius: '8px', fontSize: '0.85rem', marginBottom: '1rem' }}>
+          <div style={{
+            background: 'var(--red-soft)', border: '1px solid var(--red-border)',
+            color: 'var(--red)', padding: '10px 13px', borderRadius: '10px',
+            fontSize: '0.84rem', marginBottom: '1rem', fontWeight: 500
+          }}>
             {error}
           </div>
         )}
@@ -143,96 +166,109 @@ export function AuthModal({ isOpen, onClose, onLoginSuccess }) {
 
             {mode === 'register' && (
               <div style={{ marginBottom: '1rem' }}>
-                <label className="input-label">Nombre del Negocio o Administrador</label>
+                <label className="input-label">Nombre del negocio o dueño</label>
                 <div style={{ position: 'relative' }}>
+                  <User size={16} color="var(--text-subtle)" style={{ position: 'absolute', left: 13, top: '50%', transform: 'translateY(-50%)', pointerEvents: 'none' }} />
                   <input
                     type="text"
                     required
                     placeholder="Ej: Café El Poblado"
                     className="input-field"
+                    style={{ paddingLeft: '38px' }}
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                   />
-                  <User size={16} color="#9ca3af" style={{ position: 'absolute', right: 14, top: 14 }} />
                 </div>
               </div>
             )}
 
             <div style={{ marginBottom: '1rem' }}>
-              <label className="input-label">Correo Electrónico</label>
+              <label className="input-label">Correo electrónico</label>
               <div style={{ position: 'relative' }}>
+                <Mail size={16} color="var(--text-subtle)" style={{ position: 'absolute', left: 13, top: '50%', transform: 'translateY(-50%)', pointerEvents: 'none' }} />
                 <input
                   type="email"
                   required
                   placeholder="correo@ejemplo.com"
                   className="input-field"
+                  style={{ paddingLeft: '38px' }}
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                 />
-                <Mail size={16} color="#9ca3af" style={{ position: 'absolute', right: 14, top: 14 }} />
               </div>
             </div>
 
-            <div style={{ marginBottom: '1.25rem' }}>
+            <div style={{ marginBottom: mode === 'login' ? '0.65rem' : '1.25rem' }}>
               <label className="input-label">
-                {mode === 'forgot' ? 'Nueva Contraseña' : 'Contraseña'}
+                {mode === 'forgot' ? 'Nueva contraseña' : 'Contraseña'}
               </label>
               <div style={{ position: 'relative' }}>
+                <Lock size={16} color="var(--text-subtle)" style={{ position: 'absolute', left: 13, top: '50%', transform: 'translateY(-50%)', pointerEvents: 'none' }} />
                 <input
                   type="password"
                   required
                   placeholder="••••••••"
                   className="input-field"
+                  style={{ paddingLeft: '38px' }}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                 />
-                <Lock size={16} color="#9ca3af" style={{ position: 'absolute', right: 14, top: 14 }} />
               </div>
             </div>
 
-            {/* Forgot password link for Login mode */}
             {mode === 'login' && (
-              <div style={{ textAlign: 'right', marginBottom: '1.25rem' }}>
+              <div style={{ textAlign: 'right', marginBottom: '1.15rem' }}>
                 <button
                   type="button"
                   onClick={() => { setMode('forgot'); setError(null); }}
-                  style={{ background: 'none', border: 'none', color: '#a5b4fc', fontSize: '0.78rem', cursor: 'pointer' }}
+                  style={{
+                    background: 'none', border: 'none', color: 'var(--primary)',
+                    fontSize: '0.8rem', fontWeight: 600, cursor: 'pointer'
+                  }}
                 >
                   ¿Olvidaste tu contraseña?
                 </button>
               </div>
             )}
 
-            <button type="submit" disabled={loading} className="btn-primary" style={{ marginBottom: '1rem' }}>
+            <button type="submit" disabled={loading} className="btn-primary" style={{ padding: '12px 20px', marginBottom: '1rem' }}>
               {loading ? (
                 'Procesando...'
               ) : mode === 'register' ? (
-                <><UserPlus size={18} /> Crear Cuenta (Plan Básico)</>
+                <><UserPlus size={17} /> Crear cuenta (Plan Básico)</>
               ) : mode === 'forgot' ? (
-                <><KeyRound size={18} /> Reestablecer Contraseña</>
+                <><KeyRound size={17} /> Reestablecer contraseña</>
               ) : (
-                <><LogIn size={18} /> Entrar al Panel</>
+                <><LogIn size={17} /> Entrar al panel</>
               )}
             </button>
 
-            <div style={{ textAlign: 'center', display: 'flex', flexDirection: 'column', gap: '6px' }}>
-              {mode !== 'login' && (
+            <div style={{ textAlign: 'center', fontSize: '0.84rem', color: 'var(--text-muted)' }}>
+              {mode !== 'login' ? (
                 <button
                   type="button"
                   onClick={() => { setMode('login'); setError(null); setPaymentBlocked(false); }}
-                  style={{ background: 'none', border: 'none', color: '#a5b4fc', fontSize: '0.85rem', cursor: 'pointer', textDecoration: 'underline' }}
+                  style={{
+                    background: 'none', border: 'none', color: 'var(--primary)',
+                    fontSize: '0.84rem', fontWeight: 600, cursor: 'pointer'
+                  }}
                 >
-                  Volver a Iniciar Sesión
+                  Volver a iniciar sesión
                 </button>
-              )}
-              {mode === 'login' && (
-                <button
-                  type="button"
-                  onClick={() => { setMode('register'); setError(null); setPaymentBlocked(false); }}
-                  style={{ background: 'none', border: 'none', color: '#a5b4fc', fontSize: '0.85rem', cursor: 'pointer', textDecoration: 'underline' }}
-                >
-                  ¿No tienes cuenta? Regístrate en Plan Básico
-                </button>
+              ) : (
+                <>
+                  ¿No tienes cuenta?{' '}
+                  <button
+                    type="button"
+                    onClick={() => { setMode('register'); setError(null); setPaymentBlocked(false); }}
+                    style={{
+                      background: 'none', border: 'none', color: 'var(--primary)',
+                      fontSize: '0.84rem', fontWeight: 600, cursor: 'pointer'
+                    }}
+                  >
+                    Regístrate gratis
+                  </button>
+                </>
               )}
             </div>
 
@@ -240,7 +276,6 @@ export function AuthModal({ isOpen, onClose, onLoginSuccess }) {
         )}
 
       </div>
-
     </div>
   );
 }

@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Crown, DollarSign, Users, Building, ShieldCheck, AlertTriangle, CheckCircle2, XCircle, RefreshCw, Smartphone, Search, Save, Calendar, Radio } from 'lucide-react';
+import { Crown, DollarSign, Users, Building2, CheckCircle2, XCircle, RefreshCw, Smartphone, Search, Save, Calendar, ShieldCheck } from 'lucide-react';
 import { API_BASE_URL } from '../config';
 
 export function SuperAdminDashboard({ token, onSelectVenueForNfc }) {
@@ -68,7 +68,7 @@ export function SuperAdminDashboard({ token, onSelectVenueForNfc }) {
       });
 
       if (!res.ok) throw new Error('Error actualizando pago');
-      
+
       setUsers(prev => prev.map(u => u.id === user.id ? { ...u, is_paid: newIsPaid } : u));
       fetchAdminData();
     } catch (err) {
@@ -100,7 +100,7 @@ export function SuperAdminDashboard({ token, onSelectVenueForNfc }) {
       });
 
       if (!res.ok) throw new Error('Error actualizando usuario');
-      
+
       setUsers(prev => prev.map(u => u.id === user.id ? { ...u, amount_paid: amount, months_paid: months, nfc_count: nfcs } : u));
       fetchAdminData();
     } catch (err) {
@@ -117,253 +117,282 @@ export function SuperAdminDashboard({ token, onSelectVenueForNfc }) {
 
   if (loading) {
     return (
-      <div style={{ padding: '4rem', textAlign: 'center' }}>
-        <RefreshCw size={32} className="spin" color="#6366f1" style={{ margin: '0 auto 1rem' }} />
-        <p className="gradient-text">Cargando Panel de Administración...</p>
+      <div style={{ padding: '4rem 1rem', textAlign: 'center' }}>
+        <RefreshCw size={28} className="spin" color="var(--primary)" style={{ margin: '0 auto 0.85rem', display: 'block' }} />
+        <p style={{ color: 'var(--text-muted)', fontSize: '0.92rem' }}>Cargando panel de administración...</p>
       </div>
     );
   }
 
   return (
-    <div style={{ maxWidth: '1200px', margin: '0 auto', padding: '1rem' }}>
-      
-      {/* Top Banner */}
-      <div className="glass-card" style={{ padding: '1.75rem', marginBottom: '1.5rem' }}>
+    <div className="page-container">
+
+      {/* Header */}
+      <div
+        className="surface-card"
+        style={{
+          padding: '1.35rem 1.5rem',
+          marginBottom: '1.25rem',
+          display: 'flex',
+          flexWrap: 'wrap',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+          gap: '1rem'
+        }}
+      >
         <div>
-          <span className="badge badge-purple" style={{ marginBottom: '6px' }}>
-            <Crown size={14} /> Panel Administrador
+          <span className="badge badge-amber" style={{ marginBottom: '0.5rem' }}>
+            <Crown size={12} /> Panel SuperAdmin
           </span>
-          <h1 className="gradient-text" style={{ fontSize: '1.8rem', fontWeight: 800 }}>
-            Directorio de Negocios & Control de Licencias
+          <h1 style={{ fontSize: '1.45rem', fontWeight: 800, margin: 0 }}>
+            Clientes y control de licencias
           </h1>
           <p style={{ color: 'var(--text-muted)', fontSize: '0.88rem', marginTop: '4px' }}>
-            Administra las suscripciones, registra los meses contratados, tarjetas NFC asignadas y el estado de acceso de cada negocio.
+            Gestiona suscripciones, meses pagados, etiquetas NFC y el estado de acceso de cada negocio.
           </p>
         </div>
+        <button type="button" onClick={fetchAdminData} className="btn-secondary">
+          <RefreshCw size={15} /> Actualizar
+        </button>
       </div>
 
-      {/* Admin Financial Stats Grid */}
-      {stats && (
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '1rem', marginBottom: '1.5rem' }}>
-          
-          <div className="glass-card glass-card-interactive" style={{ padding: '1.25rem' }}>
-            <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)', fontWeight: 500 }}>Total Recaudado ($)</span>
-            <h2 style={{ fontSize: '1.8rem', fontWeight: 800, color: '#34d399', margin: '4px 0' }}>
-              ${stats.total_revenue.toLocaleString()}
-            </h2>
-            <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>Cobros registrados</span>
-          </div>
-
-          <div className="glass-card glass-card-interactive" style={{ padding: '1.25rem' }}>
-            <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)', fontWeight: 500 }}>Prom. Meses Pagados</span>
-            <h2 style={{ fontSize: '1.8rem', fontWeight: 800, color: '#a855f7', margin: '4px 0' }}>
-              {stats.avg_months_paid || 0} meses
-            </h2>
-            <span style={{ fontSize: '0.72rem', color: '#c084fc' }}>Permanencia promedio</span>
-          </div>
-
-          <div className="glass-card glass-card-interactive" style={{ padding: '1.25rem' }}>
-            <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)', fontWeight: 500 }}>Tarjetas NFC Totales</span>
-            <h2 style={{ fontSize: '1.8rem', fontWeight: 800, color: '#38bdf8', margin: '4px 0' }}>
-              {stats.total_nfcs || 0} NFCs
-            </h2>
-            <span style={{ fontSize: '0.72rem', color: '#38bdf8' }}>Desplegadas en mesas</span>
-          </div>
-
-          <div className="glass-card glass-card-interactive" style={{ padding: '1.25rem' }}>
-            <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)', fontWeight: 500 }}>Total Clientes</span>
-            <h2 style={{ fontSize: '1.8rem', fontWeight: 800, margin: '4px 0' }}>{stats.total_clients}</h2>
-            <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>Locales registrados</span>
-          </div>
-
-          <div className="glass-card glass-card-interactive" style={{ padding: '1.25rem' }}>
-            <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)', fontWeight: 500 }}>Clientes Habilitados</span>
-            <h2 style={{ fontSize: '1.8rem', fontWeight: 800, color: '#34d399', margin: '4px 0' }}>{stats.paid_clients}</h2>
-            <span style={{ fontSize: '0.72rem', color: '#34d399' }}>Acceso activo</span>
-          </div>
-
+      {/* Error banner if any */}
+      {error && (
+        <div style={{
+          padding: '12px 15px', borderRadius: '12px', marginBottom: '1.15rem',
+          background: 'var(--red-soft)', border: '1px solid var(--red-border)',
+          color: 'var(--red)', fontSize: '0.88rem', fontWeight: 500
+        }}>
+          {error}
         </div>
       )}
 
-      {/* Main Table: Clients & Payment Management */}
-      <div className="glass-card" style={{ padding: '1.5rem' }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.25rem', flexWrap: 'wrap', gap: '10px' }}>
+      {/* Financial KPI Grid */}
+      {stats && (
+        <div className="kpi-grid-5" style={{ marginBottom: '1.25rem' }}>
+          {[
+            { label: 'Total recaudado', value: `$${stats.total_revenue.toLocaleString()}`, hint: 'Cobros registrados', icon: DollarSign, bg: 'var(--emerald-soft)', color: 'var(--emerald)', valueColor: 'var(--emerald)' },
+            { label: 'Prom. meses', value: `${stats.avg_months_paid || 0} m`, hint: 'Permanencia media', icon: Calendar, bg: 'var(--violet-soft)', color: 'var(--violet)' },
+            { label: 'NFCs totales', value: stats.total_nfcs || 0, hint: 'En mesas activas', icon: Smartphone, bg: 'var(--sky-soft)', color: 'var(--sky)' },
+            { label: 'Total clientes', value: stats.total_clients, hint: 'Negocios registrados', icon: Users, bg: 'var(--primary-soft)', color: 'var(--primary)' },
+            { label: 'Habilitados', value: stats.paid_clients, hint: 'Acceso activo', icon: ShieldCheck, bg: 'var(--emerald-soft)', color: 'var(--emerald)', valueColor: 'var(--emerald)' }
+          ].map((item) => {
+            const Icon = item.icon;
+            return (
+              <div key={item.label} className="surface-card" style={{ padding: '1.05rem 1.15rem' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.5rem', gap: '6px' }}>
+                  <span style={{ fontSize: '0.78rem', color: 'var(--text-muted)', fontWeight: 600 }}>{item.label}</span>
+                  <div style={{
+                    width: 30, height: 30, borderRadius: '8px', background: item.bg, color: item.color,
+                    display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0
+                  }}>
+                    <Icon size={15} />
+                  </div>
+                </div>
+                <div className="tabular-nums" style={{
+                  fontFamily: 'var(--font-heading)',
+                  fontSize: '1.55rem',
+                  fontWeight: 800,
+                  color: item.valueColor || 'var(--text-main)',
+                  lineHeight: 1.15
+                }}>
+                  {item.value}
+                </div>
+                <span style={{ fontSize: '0.72rem', color: 'var(--text-subtle)', display: 'block', marginTop: '3px' }}>
+                  {item.hint}
+                </span>
+              </div>
+            );
+          })}
+        </div>
+      )}
+
+      {/* Clients Table */}
+      <div className="surface-card" style={{ padding: '1.35rem' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.1rem', flexWrap: 'wrap', gap: '10px' }}>
           <div>
-            <h2 style={{ fontSize: '1.25rem', fontWeight: 800 }}>Gestión de Licencias, Meses y Equipamiento NFC</h2>
-            <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>
-              Actualiza los meses contratados, inventario de NFCs y montos pagados de cada cliente.
+            <h2 style={{ fontSize: '1.1rem', fontWeight: 700, margin: 0 }}>Directorio de negocios</h2>
+            <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginTop: '2px' }}>
+              Edita meses, NFCs y monto pagado y presiona guardar en cada fila.
             </p>
           </div>
 
-          <div style={{ position: 'relative', minWidth: '260px' }}>
+          <div style={{ position: 'relative', minWidth: '0', flex: '1 1 240px', maxWidth: '340px', width: '100%' }}>
+            <Search size={15} color="var(--text-subtle)" style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)', pointerEvents: 'none' }} />
             <input
               type="text"
               placeholder="Buscar por negocio o correo..."
               className="input-field"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              style={{ paddingLeft: '36px', fontSize: '0.85rem' }}
+              style={{ paddingLeft: '36px', fontSize: '0.86rem', background: 'var(--bg-subtle)', borderColor: 'var(--border)' }}
             />
-            <Search size={16} color="#9ca3af" style={{ position: 'absolute', left: 12, top: 12 }} />
           </div>
         </div>
 
-        <div style={{ overflowX: 'auto' }}>
-          <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.88rem' }}>
+        <div className="data-table-wrap">
+          <table className="data-table">
             <thead>
-              <tr style={{ borderBottom: '1px solid rgba(255,255,255,0.1)', textAlign: 'left', color: 'var(--text-muted)' }}>
-                <th style={{ padding: '10px' }}>Cliente / Negocio</th>
-                <th style={{ padding: '10px' }}>Correo</th>
-                <th style={{ padding: '10px' }}>Locales Asociados</th>
-                <th style={{ padding: '10px' }}>Tipo Plan</th>
-                <th style={{ padding: '10px' }}>Meses Pagados</th>
-                <th style={{ padding: '10px' }}>Cant. NFCs</th>
-                <th style={{ padding: '10px' }}>Total ($)</th>
-                <th style={{ padding: '10px' }}>Estado Acceso</th>
-                <th style={{ padding: '10px', textAlign: 'right' }}>Acción</th>
+              <tr>
+                <th>Cliente / Negocio</th>
+                <th>Locales</th>
+                <th>Plan</th>
+                <th>Meses</th>
+                <th>NFCs</th>
+                <th>Total ($)</th>
+                <th>Estado</th>
+                <th style={{ textAlign: 'right' }}>Acceso</th>
               </tr>
             </thead>
             <tbody>
-              {filteredUsers.map(u => (
-                <tr key={u.id} style={{ borderBottom: '1px solid rgba(255,255,255,0.05)' }}>
-                  <td style={{ padding: '12px 10px', fontWeight: 600 }}>
-                    {u.name} {u.role === 'admin' && <span className="badge badge-purple" style={{ fontSize: '0.65rem', marginLeft: '6px' }}>Admin</span>}
+              {filteredUsers.length === 0 ? (
+                <tr>
+                  <td colSpan={8} style={{ textAlign: 'center', padding: '2.5rem 1rem', color: 'var(--text-muted)' }}>
+                    No se encontraron negocios con esa búsqueda
                   </td>
-                  <td style={{ padding: '12px 10px', color: 'var(--text-muted)' }}>{u.email}</td>
-                  
-                  {/* Locales Asociados */}
-                  <td style={{ padding: '12px 10px' }}>
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: '3px' }}>
-                      <span className="badge badge-purple" style={{ width: 'fit-content', fontSize: '0.74rem', fontWeight: 700 }}>
-                        <Building size={11} style={{ marginRight: '4px' }} />
-                        {u.venues_count} {u.venues_count === 1 ? 'local' : 'locales'}
-                      </span>
-                      {u.venues && u.venues.length > 0 && (
-                        <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>
-                          {u.venues.map(v => v.name).join(', ')}
-                        </span>
-                      )}
-                    </div>
-                  </td>
-                  
-                  {/* Plan Type Selector */}
-                  <td style={{ padding: '12px 10px' }}>
-                    {u.role === 'admin' ? (
-                      <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>Plataforma</span>
-                    ) : (
-                      <select
-                        value={u.plan_type}
-                        onChange={(e) => {
-                          const newPlan = e.target.value;
-                          setUsers(prev => prev.map(usr => usr.id === u.id ? { ...usr, plan_type: newPlan } : usr));
-                        }}
-                        className="input-field"
-                        style={{ padding: '4px 8px', fontSize: '0.8rem', width: 'auto' }}
-                      >
-                        <option value="basico">Plan Básico</option>
-                        <option value="pro">Plan Pro</option>
-                        <option value="premium">Plan Premium</option>
-                      </select>
-                    )}
-                  </td>
+                </tr>
+              ) : (
+                filteredUsers.map(u => (
+                  <tr key={u.id}>
+                    <td>
+                      <div style={{ fontWeight: 700, color: 'var(--text-main)', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                        {u.name}
+                        {u.role === 'admin' && <span className="badge badge-amber" style={{ fontSize: '0.62rem', padding: '2px 6px' }}>Admin</span>}
+                      </div>
+                      <div style={{ fontSize: '0.77rem', color: 'var(--text-muted)', marginTop: '2px' }}>
+                        {u.email}
+                      </div>
+                    </td>
 
-                  {/* Months Paid Input */}
-                  <td style={{ padding: '12px 10px' }}>
-                    {u.role === 'admin' ? (
-                      <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>-</span>
-                    ) : (
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-                        <Calendar size={14} color="#a855f7" />
+                    <td>
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: '3px' }}>
+                        <span className="badge badge-blue" style={{ width: 'fit-content', fontSize: '0.72rem' }}>
+                          <Building2 size={11} />
+                          {u.venues_count} {u.venues_count === 1 ? 'local' : 'locales'}
+                        </span>
+                        {u.venues && u.venues.length > 0 && (
+                          <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)', maxWidth: '170px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} title={u.venues.map(v => v.name).join(', ')}>
+                            {u.venues.map(v => v.name).join(', ')}
+                          </span>
+                        )}
+                      </div>
+                    </td>
+
+                    <td>
+                      {u.role === 'admin' ? (
+                        <span style={{ fontSize: '0.8rem', color: 'var(--text-subtle)' }}>Plataforma</span>
+                      ) : (
+                        <select
+                          value={u.plan_type}
+                          onChange={(e) => {
+                            const newPlan = e.target.value;
+                            setUsers(prev => prev.map(usr => usr.id === u.id ? { ...usr, plan_type: newPlan } : usr));
+                          }}
+                          className="input-field"
+                          style={{ padding: '5px 8px', fontSize: '0.8rem', width: '112px' }}
+                        >
+                          <option value="basico">Básico</option>
+                          <option value="pro">Pro</option>
+                          <option value="premium">Premium</option>
+                        </select>
+                      )}
+                    </td>
+
+                    <td>
+                      {u.role === 'admin' ? (
+                        <span style={{ color: 'var(--text-subtle)' }}>—</span>
+                      ) : (
                         <input
                           type="number"
                           min="1"
-                          className="input-field"
+                          className="input-field tabular-nums"
                           value={editingMonths[u.id] !== undefined ? editingMonths[u.id] : u.months_paid || 1}
                           onChange={(e) => setEditingMonths({ ...editingMonths, [u.id]: e.target.value })}
-                          style={{ width: '65px', padding: '4px 6px', fontSize: '0.82rem', textAlign: 'center' }}
+                          style={{ width: '62px', padding: '5px 6px', fontSize: '0.82rem', textAlign: 'center' }}
+                          aria-label={`Meses pagados de ${u.name}`}
                         />
-                        <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>meses</span>
-                      </div>
-                    )}
-                  </td>
+                      )}
+                    </td>
 
-                  {/* NFC Count Input */}
-                  <td style={{ padding: '12px 10px' }}>
-                    {u.role === 'admin' ? (
-                      <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>-</span>
-                    ) : (
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-                        <Smartphone size={14} color="#38bdf8" />
+                    <td>
+                      {u.role === 'admin' ? (
+                        <span style={{ color: 'var(--text-subtle)' }}>—</span>
+                      ) : (
                         <input
                           type="number"
                           min="1"
-                          className="input-field"
+                          className="input-field tabular-nums"
                           value={editingNfcs[u.id] !== undefined ? editingNfcs[u.id] : u.nfc_count || 1}
                           onChange={(e) => setEditingNfcs({ ...editingNfcs, [u.id]: e.target.value })}
-                          style={{ width: '60px', padding: '4px 6px', fontSize: '0.82rem', textAlign: 'center' }}
+                          style={{ width: '62px', padding: '5px 6px', fontSize: '0.82rem', textAlign: 'center' }}
+                          aria-label={`Cantidad de NFCs de ${u.name}`}
                         />
-                      </div>
-                    )}
-                  </td>
+                      )}
+                    </td>
 
-                  {/* Amount Paid Input & Save button */}
-                  <td style={{ padding: '12px 10px' }}>
-                    {u.role === 'admin' ? (
-                      <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>-</span>
-                    ) : (
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-                        <span style={{ fontSize: '0.85rem', color: '#34d399', fontWeight: 700 }}>$</span>
-                        <input
-                          type="number"
-                          className="input-field"
-                          value={editingAmount[u.id] !== undefined ? editingAmount[u.id] : u.amount_paid || 0}
-                          onChange={(e) => setEditingAmount({ ...editingAmount, [u.id]: e.target.value })}
-                          style={{ width: '85px', padding: '4px 6px', fontSize: '0.82rem' }}
-                        />
+                    <td>
+                      {u.role === 'admin' ? (
+                        <span style={{ color: 'var(--text-subtle)' }}>—</span>
+                      ) : (
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
+                          <span style={{ fontSize: '0.85rem', color: 'var(--emerald)', fontWeight: 700 }}>$</span>
+                          <input
+                            type="number"
+                            className="input-field tabular-nums"
+                            value={editingAmount[u.id] !== undefined ? editingAmount[u.id] : u.amount_paid || 0}
+                            onChange={(e) => setEditingAmount({ ...editingAmount, [u.id]: e.target.value })}
+                            style={{ width: '88px', padding: '5px 7px', fontSize: '0.82rem' }}
+                            aria-label={`Total pagado por ${u.name}`}
+                          />
+                          <button
+                            type="button"
+                            onClick={() => saveUserData(u)}
+                            disabled={updatingId === u.id}
+                            className="btn-secondary"
+                            title="Guardar cambios"
+                            style={{
+                              padding: '6px 8px',
+                              color: 'var(--emerald)',
+                              borderColor: 'var(--emerald-border)',
+                              background: 'var(--emerald-soft)'
+                            }}
+                          >
+                            <Save size={14} />
+                          </button>
+                        </div>
+                      )}
+                    </td>
+
+                    <td>
+                      {u.role === 'admin' ? (
+                        <span className="badge badge-green">Activo</span>
+                      ) : u.is_paid === 1 ? (
+                        <span className="badge badge-green">
+                          <CheckCircle2 size={12} /> Habilitado
+                        </span>
+                      ) : (
+                        <span className="badge badge-red">
+                          <XCircle size={12} /> Suspendido
+                        </span>
+                      )}
+                    </td>
+
+                    <td style={{ textAlign: 'right' }}>
+                      {u.role !== 'admin' && (
                         <button
-                          onClick={() => saveUserData(u)}
+                          type="button"
+                          onClick={() => toggleUserPayment(u)}
                           disabled={updatingId === u.id}
-                          className="btn-secondary"
-                          title="Guardar Cambios de Licencia, Meses y NFCs"
-                          style={{ padding: '4px 8px' }}
+                          className={u.is_paid === 1 ? 'btn-secondary btn-ghost-danger' : 'btn-primary'}
+                          style={{ width: 'auto', padding: '6px 12px', fontSize: '0.78rem', whiteSpace: 'nowrap' }}
                         >
-                          <Save size={14} color="#34d399" />
+                          {updatingId === u.id ? '...' : u.is_paid === 1 ? 'Bloquear' : 'Habilitar'}
                         </button>
-                      </div>
-                    )}
-                  </td>
-
-                  {/* Payment Status Badge */}
-                  <td style={{ padding: '12px 10px' }}>
-                    {u.role === 'admin' ? (
-                      <span className="badge badge-green">Activo</span>
-                    ) : u.is_paid === 1 ? (
-                      <span className="badge badge-green">
-                        <CheckCircle2 size={12} /> Habilitado
-                      </span>
-                    ) : (
-                      <span className="badge badge-red">
-                        <XCircle size={12} /> Suspendido
-                      </span>
-                    )}
-                  </td>
-
-                  {/* Action Toggle Button */}
-                  <td style={{ padding: '12px 10px', textAlign: 'right' }}>
-                    {u.role !== 'admin' && (
-                      <button
-                        onClick={() => toggleUserPayment(u)}
-                        disabled={updatingId === u.id}
-                        className={u.is_paid === 1 ? 'btn-secondary' : 'btn-primary'}
-                        style={{ padding: '6px 12px', fontSize: '0.78rem', borderColor: u.is_paid === 1 ? '#ef4444' : undefined }}
-                      >
-                        {updatingId === u.id ? '...' : u.is_paid === 1 ? '⛔ Bloquear Acceso' : '✅ Habilitar Acceso'}
-                      </button>
-                    )}
-                  </td>
-
-                </tr>
-              ))}
+                      )}
+                    </td>
+                  </tr>
+                ))
+              )}
             </tbody>
           </table>
         </div>

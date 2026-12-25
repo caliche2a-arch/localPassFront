@@ -1,14 +1,41 @@
 import React, { useState, useEffect } from 'react';
-import { Users, Calendar, TrendingUp, Award, Search, ExternalLink, RefreshCw, ShieldCheck, MapPin, Lock, LogIn, X, MessageCircle, PlusCircle, QrCode, Store } from 'lucide-react';
+import {
+  Users, Calendar, TrendingUp, Award, Search, RefreshCw,
+  ShieldCheck, MapPin, Lock, LogIn, X, PlusCircle, QrCode, Store, Phone, Mail, Clock
+} from 'lucide-react';
 import { API_BASE_URL } from '../config';
+import { LocalPassMark } from './LocalPassLogo';
 
 // WhatsApp SVG Icon
 const WhatsAppIcon = ({ size = 16 }) => (
-  <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor">
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
     <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/>
     <path d="M12 0C5.373 0 0 5.373 0 12c0 2.123.555 4.116 1.527 5.845L.057 23.885a.5.5 0 0 0 .62.598l6.219-1.601A11.933 11.933 0 0 0 12 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 22c-1.907 0-3.693-.504-5.234-1.384l-.374-.217-3.892 1.002 1.03-3.756-.24-.386A9.944 9.944 0 0 1 2 12C2 6.477 6.477 2 12 2s10 4.477 10 10-4.477 10-10 10z"/>
   </svg>
 );
+
+function getInitials(name = '') {
+  return name
+    .trim()
+    .split(/\s+/)
+    .slice(0, 2)
+    .map(part => part.charAt(0).toUpperCase())
+    .join('') || '?';
+}
+
+const AVATAR_TONES = [
+  { bg: '#eff6ff', fg: '#1d4ed8' },
+  { bg: '#ecfdf5', fg: '#047857' },
+  { bg: '#f5f3ff', fg: '#6d28d9' },
+  { bg: '#fffbeb', fg: '#b45309' },
+  { bg: '#f0f9ff', fg: '#0369a1' }
+];
+
+function getAvatarTone(seed = '') {
+  let sum = 0;
+  for (let i = 0; i < seed.length; i++) sum += seed.charCodeAt(i);
+  return AVATAR_TONES[sum % AVATAR_TONES.length];
+}
 
 // WhatsApp Quick-Send Modal
 function WhatsAppModal({ customer, venueName, onClose }) {
@@ -24,63 +51,76 @@ function WhatsAppModal({ customer, venueName, onClose }) {
   };
 
   return (
-    <div style={{
-      position: 'fixed', inset: 0, zIndex: 9999,
-      background: 'rgba(0,0,0,0.75)',
-      display: 'flex', alignItems: 'center', justifyContent: 'center',
-      padding: '1rem',
-      backdropFilter: 'blur(8px)'
-    }} onClick={onClose}>
+    <div className="modal-backdrop" onClick={onClose}>
       <div
-        className="glass-card"
+        className="surface-card"
         onClick={e => e.stopPropagation()}
-        style={{ width: '100%', maxWidth: 460, padding: '1.75rem', borderRadius: '18px', border: '1px solid rgba(37,211,102,0.3)' }}
+        style={{
+          width: '100%',
+          maxWidth: 460,
+          padding: '1.5rem',
+          borderRadius: '20px',
+          boxShadow: 'var(--shadow-lg)'
+        }}
       >
         {/* Header */}
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.25rem' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-            <div style={{ width: 38, height: 38, borderRadius: '50%', background: 'rgba(37,211,102,0.15)', border: '1px solid rgba(37,211,102,0.4)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#25d366' }}>
-              <WhatsAppIcon size={20} />
+          <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0 }}>
+            <div style={{
+              width: 42, height: 42, borderRadius: '12px',
+              background: '#dcfce7', color: '#16a34a',
+              display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0
+            }}>
+              <WhatsAppIcon size={22} />
             </div>
-            <div>
-              <h3 style={{ fontWeight: 700, fontSize: '1rem', margin: 0 }}>Mensaje WhatsApp</h3>
-              <p style={{ fontSize: '0.78rem', color: 'var(--text-muted)', margin: 0 }}>
-                Para: <strong style={{ color: '#e2e8f0' }}>{customer.name}</strong> · {customer.phone}
+            <div style={{ minWidth: 0 }}>
+              <h3 style={{ fontWeight: 700, fontSize: '1.02rem', margin: 0 }}>Enviar mensaje por WhatsApp</h3>
+              <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)', margin: '2px 0 0', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                {customer.name} · {customer.phone}
               </p>
             </div>
           </div>
-          <button onClick={onClose} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-muted)', padding: '4px' }}>
-            <X size={20} />
+          <button
+            type="button"
+            onClick={onClose}
+            style={{
+              background: 'var(--bg-subtle)', border: 'none', borderRadius: '8px',
+              cursor: 'pointer', color: 'var(--text-muted)', padding: '6px',
+              display: 'flex', alignItems: 'center', justifyContent: 'center'
+            }}
+            aria-label="Cerrar"
+          >
+            <X size={18} />
           </button>
         </div>
 
         {/* Message Editor */}
-        <label style={{ fontSize: '0.82rem', color: 'var(--text-muted)', display: 'block', marginBottom: '6px' }}>
-          ✏️ Edita el mensaje antes de enviar:
-        </label>
+        <label className="input-label">Mensaje</label>
         <textarea
           value={message}
           onChange={e => setMessage(e.target.value)}
-          rows={5}
+          rows={4}
           className="input-field"
-          style={{ resize: 'vertical', fontSize: '0.88rem', lineHeight: '1.5', fontFamily: 'inherit' }}
+          style={{ resize: 'vertical', fontSize: '0.9rem', lineHeight: '1.5' }}
         />
 
         {/* Quick Templates */}
-        <div style={{ marginTop: '0.75rem', marginBottom: '1rem' }}>
-          <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginBottom: '6px' }}>💬 Plantillas rápidas:</p>
+        <div style={{ marginTop: '0.9rem', marginBottom: '1.25rem' }}>
+          <p style={{ fontSize: '0.76rem', fontWeight: 600, color: 'var(--text-muted)', marginBottom: '6px' }}>
+            Plantillas rápidas
+          </p>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
             {[
-              { label: '🎉 Promoción', text: `Hola ${customer.name}! Tenemos una oferta especial para ti en ${venueName}. ¡No te la pierdas! 🎉` },
-              { label: '⭐ Reseña', text: `Hola ${customer.name}, gracias por visitarnos en ${venueName}. ¿Nos dejarías una reseña? Tu opinión nos ayuda mucho 🙏` },
-              { label: '📅 Reserva', text: `Hola ${customer.name}! Te invitamos a reservar tu mesa en ${venueName}. ¿Cuándo te gustaría venir? 📅` },
+              { label: 'Promoción', text: `Hola ${customer.name}! Tenemos una oferta especial para ti en ${venueName}. ¡No te la pierdas! 🎉` },
+              { label: 'Reseña', text: `Hola ${customer.name}, gracias por visitarnos en ${venueName}. ¿Nos dejarías una reseña? Tu opinión nos ayuda mucho 🙏` },
+              { label: 'Reserva', text: `Hola ${customer.name}! Te invitamos a reservar tu mesa en ${venueName}. ¿Cuándo te gustaría venir? 📅` },
             ].map(tpl => (
               <button
                 key={tpl.label}
                 type="button"
                 onClick={() => setMessage(tpl.text)}
                 className="btn-secondary"
-                style={{ padding: '4px 10px', fontSize: '0.72rem', borderRadius: '6px' }}
+                style={{ padding: '5px 11px', fontSize: '0.76rem', borderRadius: '999px' }}
               >
                 {tpl.label}
               </button>
@@ -90,23 +130,16 @@ function WhatsAppModal({ customer, venueName, onClose }) {
 
         {/* Actions */}
         <div style={{ display: 'flex', gap: '10px' }}>
-          <button onClick={onClose} className="btn-secondary" style={{ flex: 1 }}>
+          <button type="button" onClick={onClose} className="btn-secondary" style={{ flex: 1 }}>
             Cancelar
           </button>
           <button
+            type="button"
             onClick={handleSend}
-            style={{
-              flex: 2, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px',
-              padding: '10px 16px', borderRadius: '10px', border: 'none', cursor: 'pointer',
-              background: 'linear-gradient(135deg, #25d366, #128c7e)',
-              color: '#fff', fontWeight: 700, fontSize: '0.9rem',
-              boxShadow: '0 4px 15px rgba(37, 211, 102, 0.35)',
-              transition: 'transform 0.15s ease, box-shadow 0.15s ease'
-            }}
-            onMouseEnter={e => { e.target.style.transform = 'translateY(-2px)'; e.target.style.boxShadow = '0 6px 20px rgba(37,211,102,0.5)'; }}
-            onMouseLeave={e => { e.target.style.transform = 'translateY(0)'; e.target.style.boxShadow = '0 4px 15px rgba(37,211,102,0.35)'; }}
+            className="btn-primary btn-whatsapp"
+            style={{ flex: 2, width: 'auto' }}
           >
-            <WhatsAppIcon size={18} /> Abrir WhatsApp
+            <WhatsAppIcon size={17} /> Abrir WhatsApp
           </button>
         </div>
       </div>
@@ -119,10 +152,9 @@ export function Dashboard({ token, venueId, venues = [], onSelectVenue, onNaviga
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
   const [searchQuery, setSearchQuery] = useState('');
-  const [whatsappTarget, setWhatsappTarget] = useState(null); // { name, phone }
+  const [whatsappTarget, setWhatsappTarget] = useState(null);
 
   useEffect(() => {
-    // Reset state immediately on token/venue change
     setData(null);
     setError(null);
 
@@ -150,54 +182,117 @@ export function Dashboard({ token, venueId, venues = [], onSelectVenue, onNaviga
     }
   };
 
-  // If user is not logged in, show clear authentication prompt
+  // Unauthenticated Welcome State
   if (!token) {
     return (
-      <div className="glass-card" style={{ padding: '3rem 2rem', textAlign: 'center', maxWidth: 540, margin: '3rem auto' }}>
-        <div style={{ width: 60, height: 60, borderRadius: '50%', background: 'rgba(99, 102, 241, 0.15)', border: '1px solid rgba(99, 102, 241, 0.3)', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 1rem auto' }}>
-          <Lock size={28} color="#6366f1" />
+      <div className="page-container" style={{ paddingTop: '2rem', paddingBottom: '2rem' }}>
+        <div
+          className="surface-card"
+          style={{
+            padding: '2.75rem 2rem',
+            textAlign: 'center',
+            maxWidth: 520,
+            margin: '0 auto',
+            borderRadius: '22px'
+          }}
+        >
+          <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '1.25rem' }}>
+            <LocalPassMark size={56} />
+          </div>
+          <span className="badge badge-blue" style={{ marginBottom: '0.85rem' }}>
+            <Lock size={12} /> Panel privado del local
+          </span>
+          <h1 style={{ fontSize: '1.6rem', fontWeight: 800, marginBottom: '0.6rem' }}>
+            Controla las visitas de tu negocio
+          </h1>
+          <p style={{ color: 'var(--text-muted)', fontSize: '0.94rem', lineHeight: '1.6', marginBottom: '1.75rem' }}>
+            Inicia sesión para ver tus estadísticas en tiempo real, clientes registrados y escribirles directo por WhatsApp.
+          </p>
+          <button
+            type="button"
+            onClick={onOpenAuth}
+            className="btn-primary"
+            style={{ width: 'auto', padding: '12px 26px', margin: '0 auto' }}
+          >
+            <LogIn size={17} /> Iniciar sesión o crear cuenta
+          </button>
+
+          <div style={{
+            display: 'grid',
+            gridTemplateColumns: 'repeat(3, 1fr)',
+            gap: '0.75rem',
+            marginTop: '2rem',
+            paddingTop: '1.5rem',
+            borderTop: '1px solid var(--border)',
+            fontSize: '0.78rem',
+            color: 'var(--text-muted)'
+          }}>
+            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '5px' }}>
+              <QrCode size={18} color="var(--primary)" />
+              <span style={{ fontWeight: 600, color: 'var(--text-secondary)' }}>QR y NFC</span>
+            </div>
+            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '5px' }}>
+              <ShieldCheck size={18} color="var(--emerald)" />
+              <span style={{ fontWeight: 600, color: 'var(--text-secondary)' }}>Geocerca GPS</span>
+            </div>
+            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '5px' }}>
+              <Users size={18} color="var(--sky)" />
+              <span style={{ fontWeight: 600, color: 'var(--text-secondary)' }}>Clientes fieles</span>
+            </div>
+          </div>
         </div>
-        <h2 style={{ fontSize: '1.4rem', fontWeight: 800, marginBottom: '0.5rem' }}>
-          Panel de Control Privado
-        </h2>
-        <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem', lineHeight: '1.5', marginBottom: '1.5rem' }}>
-          Inicia sesión como dueño de local para ver las estadísticas de tus visitas en tiempo real, clientes registrados y enlaces directos de WhatsApp.
-        </p>
-        <button onClick={onOpenAuth} className="btn-primary" style={{ width: 'auto', padding: '10px 24px', margin: '0 auto' }}>
-          <LogIn size={16} /> Iniciar Sesión / Registrarme
-        </button>
       </div>
     );
   }
 
   if (loading) {
     return (
-      <div style={{ padding: '4rem', textAlign: 'center' }}>
-        <RefreshCw size={32} className="spin" color="#6366f1" style={{ margin: '0 auto 1rem' }} />
-        <p className="gradient-text">Cargando métricas del local...</p>
+      <div style={{ padding: '4rem 1rem', textAlign: 'center' }}>
+        <RefreshCw size={28} className="spin" color="var(--primary)" style={{ margin: '0 auto 0.85rem', display: 'block' }} />
+        <p style={{ color: 'var(--text-muted)', fontSize: '0.92rem', fontWeight: 500 }}>
+          Cargando métricas de tu local...
+        </p>
       </div>
     );
   }
 
   if (error || !data) {
     return (
-      <div className="glass-card" style={{ padding: '2rem', textAlign: 'center', margin: '2rem auto', maxWidth: 600 }}>
-        <p style={{ color: '#ef4444', marginBottom: '1rem' }}>{error || 'No se pudieron obtener datos'}</p>
-        <button onClick={fetchStats} className="btn-secondary">Reintentar</button>
+      <div className="surface-card" style={{ padding: '2rem', textAlign: 'center', margin: '2rem auto', maxWidth: 480 }}>
+        <p style={{ color: 'var(--red)', fontWeight: 600, marginBottom: '1rem' }}>
+          {error || 'No se pudieron obtener datos'}
+        </p>
+        <button type="button" onClick={fetchStats} className="btn-secondary">
+          <RefreshCw size={15} /> Reintentar
+        </button>
       </div>
     );
   }
 
   if (!data.has_venue) {
     return (
-      <div className="glass-card" style={{ padding: '3rem', textAlign: 'center', maxWidth: 600, margin: '2rem auto' }}>
-        <h2>Aún no tienes ningún local registrado</h2>
-        <p style={{ color: 'var(--text-muted)', margin: '1rem 0 1.5rem' }}>
-          Crea tu primer local comercial para empezar a recibir clientes mediante etiquetas NFC y geolocalización.
+      <div className="surface-card" style={{ padding: '3rem 2rem', textAlign: 'center', maxWidth: 520, margin: '2rem auto' }}>
+        <div style={{
+          width: 56, height: 56, borderRadius: '16px', background: 'var(--primary-soft)',
+          color: 'var(--primary)', display: 'flex', alignItems: 'center', justifyContent: 'center',
+          margin: '0 auto 1rem'
+        }}>
+          <Store size={28} />
+        </div>
+        <h2 style={{ fontSize: '1.35rem', fontWeight: 800, marginBottom: '0.5rem' }}>
+          Crea tu primer local
+        </h2>
+        <p style={{ color: 'var(--text-muted)', fontSize: '0.92rem', margin: '0 auto 1.5rem', maxWidth: 380 }}>
+          Registra la ubicación de tu negocio para activar tu código QR, etiquetas NFC y empezar a recibir visitas.
         </p>
         {onNavigateToSettings && (
-          <button onClick={() => onNavigateToSettings(true)} className="btn-primary" style={{ width: 'auto', padding: '10px 24px', margin: '0 auto' }}>
-            <PlusCircle size={18} /> Crear Mi Primer Local
+          <button
+            type="button"
+            onClick={() => onNavigateToSettings(true)}
+            className="btn-primary"
+            style={{ width: 'auto', padding: '11px 24px' }}
+          >
+            <PlusCircle size={17} /> Registrar mi primer local
           </button>
         )}
       </div>
@@ -212,298 +307,333 @@ export function Dashboard({ token, venueId, venues = [], onSelectVenue, onNaviga
     (c.email && c.email.toLowerCase().includes(searchQuery.toLowerCase()))
   );
 
+  const kpiCards = [
+    {
+      label: 'Total visitas',
+      value: stats.total_visits,
+      hint: 'Vía NFC y QR',
+      icon: TrendingUp,
+      iconBg: 'var(--primary-soft)',
+      iconColor: 'var(--primary)'
+    },
+    {
+      label: 'Clientes únicos',
+      value: stats.unique_customers,
+      hint: 'Contactos guardados',
+      icon: Users,
+      iconBg: 'var(--violet-soft)',
+      iconColor: 'var(--violet)'
+    },
+    {
+      label: 'Visitas hoy',
+      value: stats.today_visits,
+      hint: 'Día en curso',
+      icon: Calendar,
+      iconBg: 'var(--emerald-soft)',
+      iconColor: 'var(--emerald)',
+      valueColor: 'var(--emerald)'
+    },
+    {
+      label: 'Frecuencia',
+      value: stats.avg_visits,
+      hint: 'Visitas por cliente',
+      icon: Award,
+      iconBg: 'var(--sky-soft)',
+      iconColor: 'var(--sky)'
+    }
+  ];
+
   return (
-    <div style={{ maxWidth: '1100px', margin: '0 auto', padding: '1rem' }}>
+    <div className="page-container">
 
-      {/* Top Banner with Venue Selector & Fast Actions */}
-      <div className="glass-card" style={{ padding: '1.5rem', marginBottom: '1.5rem' }}>
-        
-        {/* Header row: Local selector + Badges */}
-        <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'flex-start', gap: '1rem', marginBottom: '1rem' }}>
-          <div style={{ flex: '1 1 320px' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap', marginBottom: '8px' }}>
-              <span className="badge badge-purple" style={{ fontWeight: 700 }}>
-                <Store size={13} /> Estadísticas por Local
-              </span>
-              <span className="badge badge-green">
-                <ShieldCheck size={12} /> Geocerca Activa ({venue.geofence_radius}m)
-              </span>
-              <span className="badge" style={{ background: 'rgba(99, 102, 241, 0.15)', color: '#818cf8', border: '1px solid rgba(99, 102, 241, 0.3)' }}>
-                <MapPin size={12} /> {venue.slug}
-              </span>
-            </div>
+      {/* Clean Header & Venue Switcher */}
+      <div
+        className="surface-card"
+        style={{
+          padding: '1.35rem 1.5rem',
+          marginBottom: '1.25rem',
+          display: 'flex',
+          flexWrap: 'wrap',
+          alignItems: 'flex-end',
+          justifyContent: 'space-between',
+          gap: '1.25rem'
+        }}
+      >
+        <div style={{ flex: '1 1 300px', minWidth: 0 }}>
+          <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '8px', marginBottom: '0.6rem' }}>
+            <h1 style={{ fontSize: '1.35rem', fontWeight: 800, margin: 0 }}>
+              Resumen de tu local
+            </h1>
+            <span className="badge badge-green">
+              <ShieldCheck size={12} /> Radio {venue.geofence_radius}m
+            </span>
+          </div>
 
-            <label style={{ fontSize: '0.8rem', color: '#e2e8f0', display: 'block', marginBottom: '6px', fontWeight: 800, letterSpacing: '0.04em' }}>
-              📍 SELECCIONAR LOCAL PARA VER SUS DATOS:
-            </label>
-
-            {/* Venue Selector Dropdown */}
-            <select
-              value={venue.id}
-              onChange={(e) => {
-                const selected = venues.find(v => v.id === Number(e.target.value));
-                if (selected && onSelectVenue) onSelectVenue(selected);
-              }}
-              className="input-field"
-              style={{
-                padding: '12px 16px',
-                fontSize: '1.05rem',
-                fontWeight: 800,
-                width: '100%',
-                background: 'rgba(15, 23, 42, 0.95)',
-                border: '2px solid #6366f1',
-                borderRadius: '12px',
-                color: '#ffffff',
-                cursor: 'pointer',
-                boxShadow: '0 4px 15px rgba(99, 102, 241, 0.25)'
-              }}
-            >
-              {venues && venues.length > 0 ? (
-                venues.map((v) => (
-                  <option key={v.id} value={v.id} style={{ background: '#0f172a', color: '#fff' }}>
-                    🏢 {v.name} {v.address ? `(${v.address})` : ''}
-                  </option>
-                ))
-              ) : (
-                <option value={venue.id} style={{ background: '#0f172a', color: '#fff' }}>
-                  🏢 {venue.name} — {venue.address}
+          <label className="input-label" htmlFor="dashboard-venue-select" style={{ fontSize: '0.76rem', color: 'var(--text-muted)', marginBottom: '5px' }}>
+            Local seleccionado
+          </label>
+          <select
+            id="dashboard-venue-select"
+            value={venue.id}
+            onChange={(e) => {
+              const selected = venues.find(v => v.id === Number(e.target.value));
+              if (selected && onSelectVenue) onSelectVenue(selected);
+            }}
+            className="input-field"
+            style={{
+              fontWeight: 600,
+              fontSize: '0.96rem',
+              padding: '10px 14px',
+              maxWidth: '460px',
+              background: 'var(--bg-subtle)',
+              borderColor: 'var(--border)'
+            }}
+          >
+            {venues && venues.length > 0 ? (
+              venues.map((v) => (
+                <option key={v.id} value={v.id}>
+                  {v.name}{v.address ? ` — ${v.address}` : ''}
                 </option>
-              )}
-            </select>
-            <p style={{ fontSize: '0.82rem', color: 'var(--text-muted)', marginTop: '6px' }}>
-              Dirección: <strong style={{ color: '#cbd5e1' }}>{venue.address || 'Sin dirección registrada'}</strong>
-            </p>
-          </div>
-
-          {/* Quick Actions Buttons: Add Venue & QR Code */}
-          <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', alignItems: 'center' }}>
-            {onNavigateToSettings && (
-              <button
-                onClick={() => onNavigateToSettings(true)}
-                className="btn-secondary"
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '6px',
-                  padding: '10px 16px',
-                  borderColor: 'rgba(52, 211, 153, 0.4)',
-                  color: '#34d399',
-                  fontWeight: 700,
-                  fontSize: '0.88rem'
-                }}
-              >
-                <PlusCircle size={16} /> ➕ Agregar Otro Local
-              </button>
+              ))
+            ) : (
+              <option value={venue.id}>
+                {venue.name}{venue.address ? ` — ${venue.address}` : ''}
+              </option>
             )}
+          </select>
 
+          <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginTop: '6px', display: 'flex', alignItems: 'center', gap: '5px', flexWrap: 'wrap' }}>
+            <MapPin size={13} color="var(--text-subtle)" />
+            <span>{venue.address || 'Sin dirección registrada'}</span>
+          </p>
+        </div>
+
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', alignItems: 'center' }}>
+          {onNavigateToSettings && (
             <button
-              onClick={onNavigateToNfc}
-              className="btn-primary"
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: '8px',
-                padding: '10px 18px',
-                whiteSpace: 'nowrap',
-                fontWeight: 700,
-                fontSize: '0.88rem'
-              }}
+              type="button"
+              onClick={() => onNavigateToSettings(true)}
+              className="btn-secondary"
+              style={{ padding: '10px 15px' }}
             >
-              <QrCode size={17} /> Ver QR de "{venue.name}"
+              <PlusCircle size={16} color="var(--emerald)" /> Nuevo local
             </button>
-          </div>
+          )}
+          <button
+            type="button"
+            onClick={onNavigateToNfc}
+            className="btn-primary"
+            style={{ width: 'auto', padding: '10px 18px' }}
+          >
+            <QrCode size={16} /> Ver QR y NFC
+          </button>
         </div>
-
       </div>
 
-      {/* Metrics Grid */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '1rem', marginBottom: '1.5rem' }}>
-        
-        <div className="glass-card glass-card-interactive" style={{ padding: '1.25rem' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.5rem' }}>
-            <span style={{ fontSize: '0.85rem', color: 'var(--text-muted)', fontWeight: 500 }}>Total Visitas</span>
-            <div style={{ background: 'rgba(99, 102, 241, 0.15)', padding: '8px', borderRadius: '10px' }}>
-              <TrendingUp size={20} color="#6366f1" />
+      {/* KPI Metrics Grid */}
+      <div className="kpi-grid" style={{ marginBottom: '1.25rem' }}>
+        {kpiCards.map((kpi) => {
+          const Icon = kpi.icon;
+          return (
+            <div key={kpi.label} className="surface-card surface-card-interactive" style={{ padding: '1.15rem 1.25rem' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '8px', marginBottom: '0.65rem' }}>
+                <span style={{ fontSize: '0.82rem', color: 'var(--text-muted)', fontWeight: 600 }}>
+                  {kpi.label}
+                </span>
+                <div style={{
+                  width: 34, height: 34, borderRadius: '10px',
+                  background: kpi.iconBg, color: kpi.iconColor,
+                  display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0
+                }}>
+                  <Icon size={17} />
+                </div>
+              </div>
+              <div className="tabular-nums" style={{
+                fontFamily: 'var(--font-heading)',
+                fontSize: '1.85rem',
+                fontWeight: 800,
+                color: kpi.valueColor || 'var(--text-main)',
+                lineHeight: 1.1
+              }}>
+                {kpi.value}
+              </div>
+              <span style={{ fontSize: '0.75rem', color: 'var(--text-subtle)', marginTop: '4px', display: 'block' }}>
+                {kpi.hint}
+              </span>
             </div>
-          </div>
-          <h2 style={{ fontSize: '2rem', fontWeight: 800 }}>{stats.total_visits}</h2>
-          <span style={{ fontSize: '0.75rem', color: '#34d399' }}>Registradas vía NFC/GPS</span>
-        </div>
-
-        <div className="glass-card glass-card-interactive" style={{ padding: '1.25rem' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.5rem' }}>
-            <span style={{ fontSize: '0.85rem', color: 'var(--text-muted)', fontWeight: 500 }}>Clientes Únicos</span>
-            <div style={{ background: 'rgba(236, 72, 153, 0.15)', padding: '8px', borderRadius: '10px' }}>
-              <Users size={20} color="#ec4899" />
-            </div>
-          </div>
-          <h2 style={{ fontSize: '2rem', fontWeight: 800 }}>{stats.unique_customers}</h2>
-          <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>Contactos registrados</span>
-        </div>
-
-        <div className="glass-card glass-card-interactive" style={{ padding: '1.25rem' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.5rem' }}>
-            <span style={{ fontSize: '0.85rem', color: 'var(--text-muted)', fontWeight: 500 }}>Visitas Hoy</span>
-            <div style={{ background: 'rgba(16, 185, 129, 0.15)', padding: '8px', borderRadius: '10px' }}>
-              <Calendar size={20} color="#10b981" />
-            </div>
-          </div>
-          <h2 style={{ fontSize: '2rem', fontWeight: 800, color: '#34d399' }}>{stats.today_visits}</h2>
-          <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>Día en curso</span>
-        </div>
-
-        <div className="glass-card glass-card-interactive" style={{ padding: '1.25rem' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.5rem' }}>
-            <span style={{ fontSize: '0.85rem', color: 'var(--text-muted)', fontWeight: 500 }}>Frecuencia Promedio</span>
-            <div style={{ background: 'rgba(6, 182, 212, 0.15)', padding: '8px', borderRadius: '10px' }}>
-              <Award size={20} color="#06b6d4" />
-            </div>
-          </div>
-          <h2 style={{ fontSize: '2rem', fontWeight: 800 }}>{stats.avg_visits}</h2>
-          <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>Idas por cliente</span>
-        </div>
-
+          );
+        })}
       </div>
 
-      {/* Main Grid: Customer Directory & Live Visits Feed */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '1.5rem' }}>
+      {/* Main Split: Customer Directory & Recent Visits */}
+      <div className="dashboard-split">
 
         {/* Customer Directory */}
-        <div className="glass-card" style={{ padding: '1.5rem' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem', flexWrap: 'wrap', gap: '8px' }}>
-            <h2 style={{ fontSize: '1.2rem', fontWeight: 700 }}>Directorio de Clientes</h2>
-            <span className="badge badge-purple">{filteredCustomers.length} Registrados</span>
+        <section className="surface-card" style={{ padding: '1.35rem', display: 'flex', flexDirection: 'column', minWidth: 0 }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.9rem', gap: '8px', flexWrap: 'wrap' }}>
+            <h2 style={{ fontSize: '1.08rem', fontWeight: 700, margin: 0 }}>Directorio de clientes</h2>
+            <span className="badge badge-blue">{filteredCustomers.length} registrados</span>
           </div>
 
-          <div style={{ position: 'relative', marginBottom: '1rem' }}>
+          <div style={{ position: 'relative', marginBottom: '0.85rem' }}>
+            <Search size={16} color="var(--text-subtle)" style={{ position: 'absolute', left: 13, top: '50%', transform: 'translateY(-50%)', pointerEvents: 'none' }} />
             <input
               type="text"
-              placeholder="Buscar cliente por nombre o teléfono..."
+              placeholder="Buscar por nombre, celular o correo..."
               className="input-field"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              style={{ paddingLeft: '38px' }}
+              style={{ paddingLeft: '38px', background: 'var(--bg-subtle)', borderColor: 'var(--border)' }}
             />
-            <Search size={16} color="#9ca3af" style={{ position: 'absolute', left: 12, top: 14 }} />
           </div>
 
-          <div style={{ maxHeight: '420px', overflowY: 'auto' }}>
+          <div style={{ maxHeight: '430px', overflowY: 'auto', margin: '0 -0.25rem', padding: '0 0.25rem' }}>
             {filteredCustomers.length === 0 ? (
-              <p style={{ textAlign: 'center', color: 'var(--text-muted)', padding: '2rem 0' }}>
-                No se encontraron clientes
-              </p>
+              <div style={{ textAlign: 'center', padding: '2.5rem 1rem', color: 'var(--text-muted)' }}>
+                <Users size={28} color="var(--text-subtle)" style={{ margin: '0 auto 0.5rem', display: 'block' }} />
+                <p style={{ fontSize: '0.9rem', fontWeight: 500 }}>No se encontraron clientes</p>
+              </div>
             ) : (
-              filteredCustomers.map(cust => (
-                <div
-                  key={cust.id}
-                  style={{
-                    padding: '12px',
-                    borderBottom: '1px solid rgba(255, 255, 255, 0.06)',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'space-between',
-                    gap: '10px'
-                  }}
-                >
-                  <div>
-                    <strong style={{ fontSize: '0.95rem', display: 'block' }}>{cust.name}</strong>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '10px', fontSize: '0.8rem', color: 'var(--text-muted)', marginTop: '2px' }}>
-                      <span>📞 {cust.phone}</span>
-                      {cust.email && <span>✉️ {cust.email}</span>}
+              filteredCustomers.map(cust => {
+                const tone = getAvatarTone(cust.name);
+                return (
+                  <div
+                    key={cust.id}
+                    style={{
+                      padding: '11px 6px',
+                      borderBottom: '1px solid var(--border)',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      gap: '10px'
+                    }}
+                  >
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '11px', minWidth: 0, flex: 1 }}>
+                      <div style={{
+                        width: 38, height: 38, borderRadius: '50%',
+                        background: tone.bg, color: tone.fg,
+                        fontWeight: 700, fontSize: '0.8rem',
+                        display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0
+                      }}>
+                        {getInitials(cust.name)}
+                      </div>
+                      <div style={{ minWidth: 0 }}>
+                        <strong style={{ fontSize: '0.92rem', color: 'var(--text-main)', display: 'block', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                          {cust.name}
+                        </strong>
+                        <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '8px', fontSize: '0.78rem', color: 'var(--text-muted)', marginTop: '2px' }}>
+                          <span style={{ display: 'inline-flex', alignItems: 'center', gap: '3px' }}>
+                            <Phone size={11} /> {cust.phone}
+                          </span>
+                          {cust.email && (
+                            <span style={{ display: 'inline-flex', alignItems: 'center', gap: '3px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', maxWidth: '170px' }}>
+                              <Mail size={11} /> {cust.email}
+                            </span>
+                          )}
+                        </div>
+                      </div>
                     </div>
-                  </div>
 
-                  <div style={{ textAlign: 'right', display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '6px' }}>
-                    <span className="badge badge-green" style={{ fontSize: '0.7rem' }}>
-                      {cust.visits_count} {cust.visits_count === 1 ? 'visita' : 'visitas'}
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => setWhatsappTarget({ name: cust.name, phone: cust.phone })}
-                      style={{
-                        display: 'flex', alignItems: 'center', gap: '5px',
-                        padding: '5px 11px', fontSize: '0.72rem', borderRadius: '8px', border: 'none',
-                        cursor: 'pointer', fontWeight: 600,
-                        background: 'linear-gradient(135deg, #25d366, #128c7e)',
-                        color: '#fff',
-                        boxShadow: '0 2px 8px rgba(37,211,102,0.35)',
-                        transition: 'transform 0.15s, box-shadow 0.15s'
-                      }}
-                      onMouseEnter={e => { e.currentTarget.style.transform = 'translateY(-1px)'; e.currentTarget.style.boxShadow = '0 4px 14px rgba(37,211,102,0.5)'; }}
-                      onMouseLeave={e => { e.currentTarget.style.transform = 'translateY(0)'; e.currentTarget.style.boxShadow = '0 2px 8px rgba(37,211,102,0.35)'; }}
-                    >
-                      <WhatsAppIcon size={13} /> WhatsApp
-                    </button>
-                  </div>
-                </div>
-              ))
-            )}
-          </div>
-        </div>
-
-        {/* Live Check-ins Feed */}
-        <div className="glass-card" style={{ padding: '1.5rem' }}>
-          <h2 style={{ fontSize: '1.2rem', fontWeight: 700, marginBottom: '1rem', display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <Calendar size={18} color="#10b981" /> Historial Reciente de Visitas
-          </h2>
-
-          <div style={{ maxHeight: '470px', overflowY: 'auto' }}>
-            {recent_visits.length === 0 ? (
-              <p style={{ textAlign: 'center', color: 'var(--text-muted)', padding: '2rem 0' }}>
-                Aún no hay visitas registradas hoy.
-              </p>
-            ) : (
-              recent_visits.map(v => (
-                <div
-                  key={v.id}
-                  style={{
-                    padding: '12px',
-                    borderBottom: '1px solid rgba(255, 255, 255, 0.06)',
-                    display: 'flex',
-                    justifyContent: 'space-between',
-                    alignItems: 'center'
-                  }}
-                >
-                  <div>
-                    <strong style={{ fontSize: '0.9rem', display: 'block' }}>{v.customer_name}</strong>
-                    <span style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
-                      Distancia GPS: {Math.round(v.distance_meters)}m
-                    </span>
-                  </div>
-
-                  <div style={{ textAlign: 'right', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                    <span className="badge badge-green" style={{ fontSize: '0.72rem', padding: '4px 8px' }}>
-                      Visita #{v.visits_count}
-                    </span>
-                    <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', minWidth: '65px', textAlign: 'right' }}>
-                      {new Date(v.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
-                    </span>
-                    {v.customer_phone && (
+                    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '5px', flexShrink: 0 }}>
+                      <span className="badge badge-green" style={{ fontSize: '0.7rem', padding: '2px 8px' }}>
+                        {cust.visits_count} {cust.visits_count === 1 ? 'visita' : 'visitas'}
+                      </span>
                       <button
                         type="button"
-                        onClick={() => setWhatsappTarget({ name: v.customer_name, phone: v.customer_phone })}
-                        style={{
-                          display: 'inline-flex', alignItems: 'center', gap: '5px',
-                          padding: '5px 10px', fontSize: '0.72rem', borderRadius: '8px', border: 'none',
-                          cursor: 'pointer', fontWeight: 600,
-                          background: 'linear-gradient(135deg, #25d366, #128c7e)',
-                          color: '#fff',
-                          boxShadow: '0 2px 6px rgba(37,211,102,0.3)',
-                          transition: 'transform 0.15s',
-                          whiteSpace: 'nowrap'
-                        }}
-                        onMouseEnter={e => { e.currentTarget.style.transform = 'translateY(-1px)'; }}
-                        onMouseLeave={e => { e.currentTarget.style.transform = 'translateY(0)'; }}
+                        onClick={() => setWhatsappTarget({ name: cust.name, phone: cust.phone })}
+                        className="btn-secondary btn-whatsapp"
+                        style={{ padding: '4px 10px', fontSize: '0.72rem', borderRadius: '8px', gap: '4px' }}
                       >
-                        <WhatsAppIcon size={12} /> Enviar
+                        <WhatsAppIcon size={12} /> WhatsApp
                       </button>
-                    )}
+                    </div>
                   </div>
-                </div>
-              ))
+                );
+              })
             )}
           </div>
-        </div>
+        </section>
+
+        {/* Recent Visits Feed */}
+        <section className="surface-card" style={{ padding: '1.35rem', display: 'flex', flexDirection: 'column', minWidth: 0 }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.9rem', gap: '8px' }}>
+            <h2 style={{ fontSize: '1.08rem', fontWeight: 700, margin: 0, display: 'flex', alignItems: 'center', gap: '7px' }}>
+              <Clock size={17} color="var(--emerald)" /> Visitas recientes
+            </h2>
+            <button
+              type="button"
+              onClick={fetchStats}
+              className="btn-secondary"
+              style={{ padding: '5px 10px', fontSize: '0.76rem' }}
+              title="Actualizar visitas"
+            >
+              <RefreshCw size={13} /> Actualizar
+            </button>
+          </div>
+
+          <div style={{ maxHeight: '482px', overflowY: 'auto', margin: '0 -0.25rem', padding: '0 0.25rem' }}>
+            {recent_visits.length === 0 ? (
+              <div style={{ textAlign: 'center', padding: '2.5rem 1rem', color: 'var(--text-muted)' }}>
+                <Calendar size={28} color="var(--text-subtle)" style={{ margin: '0 auto 0.5rem', display: 'block' }} />
+                <p style={{ fontSize: '0.9rem', fontWeight: 500 }}>Aún no hay visitas registradas hoy</p>
+              </div>
+            ) : (
+              recent_visits.map(v => {
+                const tone = getAvatarTone(v.customer_name);
+                return (
+                  <div
+                    key={v.id}
+                    style={{
+                      padding: '11px 6px',
+                      borderBottom: '1px solid var(--border)',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      gap: '10px',
+                      flexWrap: 'wrap'
+                    }}
+                  >
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '10px', minWidth: 0, flex: '1 1 150px' }}>
+                      <div style={{
+                        width: 34, height: 34, borderRadius: '50%',
+                        background: tone.bg, color: tone.fg,
+                        fontWeight: 700, fontSize: '0.76rem',
+                        display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0
+                      }}>
+                        {getInitials(v.customer_name)}
+                      </div>
+                      <div style={{ minWidth: 0 }}>
+                        <strong style={{ fontSize: '0.9rem', color: 'var(--text-main)', display: 'block', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                          {v.customer_name}
+                        </strong>
+                        <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+                          <MapPin size={11} /> {Math.round(v.distance_meters)}m ·{' '}
+                          {new Date(v.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                        </span>
+                      </div>
+                    </div>
+
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexShrink: 0 }}>
+                      <span className="badge badge-neutral" style={{ fontSize: '0.7rem', padding: '3px 8px' }}>
+                        #{v.visits_count}
+                      </span>
+                      {v.customer_phone && (
+                        <button
+                          type="button"
+                          onClick={() => setWhatsappTarget({ name: v.customer_name, phone: v.customer_phone })}
+                          className="btn-secondary btn-whatsapp"
+                          style={{ padding: '4px 10px', fontSize: '0.72rem', borderRadius: '8px', gap: '4px' }}
+                        >
+                          <WhatsAppIcon size={12} /> Enviar
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                );
+              })
+            )}
+          </div>
+        </section>
 
       </div>
 

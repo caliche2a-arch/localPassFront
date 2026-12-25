@@ -44,7 +44,7 @@ export function AdminUsersManager({ token }) {
       });
 
       if (!res.ok) throw new Error('Error al actualizar estado');
-      
+
       setUsers(prev => prev.map(u => u.id === userId ? { ...u, is_paid: newIsPaid } : u));
     } catch (err) {
       alert('No se pudo actualizar el pago: ' + err.message);
@@ -76,59 +76,59 @@ export function AdminUsersManager({ token }) {
 
   if (loading) {
     return (
-      <div className="glass-card" style={{ padding: '2rem', textAlign: 'center' }}>
-        <RefreshCw size={24} className="spin" color="#6366f1" style={{ margin: '0 auto 0.5rem' }} />
-        <p style={{ color: 'var(--text-muted)', fontSize: '0.85rem' }}>Cargando directorio de usuarios...</p>
+      <div className="surface-card" style={{ padding: '2rem', textAlign: 'center' }}>
+        <RefreshCw size={24} className="spin" color="var(--primary)" style={{ margin: '0 auto 0.5rem', display: 'block' }} />
+        <p style={{ color: 'var(--text-muted)', fontSize: '0.86rem' }}>Cargando directorio de usuarios...</p>
       </div>
     );
   }
 
   return (
-    <div className="glass-card" style={{ padding: '1.5rem' }}>
+    <div className="surface-card" style={{ padding: '1.35rem' }}>
       <div style={{ marginBottom: '1rem' }}>
-        <h3 style={{ fontSize: '1.15rem', fontWeight: 800, display: 'flex', alignItems: 'center', gap: '8px' }}>
-          <Crown size={20} color="#6366f1" /> Directorio de Usuarios y Licencias
+        <h3 style={{ fontSize: '1.1rem', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '8px', margin: 0 }}>
+          <Crown size={19} color="var(--amber)" /> Directorio de usuarios y licencias
         </h3>
       </div>
 
-      {error && <p style={{ color: '#ef4444', fontSize: '0.85rem', marginBottom: '1rem' }}>{error}</p>}
+      {error && <p style={{ color: 'var(--red)', fontSize: '0.85rem', marginBottom: '1rem' }}>{error}</p>}
 
-      <div style={{ overflowX: 'auto' }}>
-        <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.85rem' }}>
+      <div className="data-table-wrap">
+        <table className="data-table" style={{ minWidth: '680px' }}>
           <thead>
-            <tr style={{ borderBottom: '1px solid rgba(255,255,255,0.1)', textAlign: 'left', color: 'var(--text-muted)' }}>
-              <th style={{ padding: '8px' }}>Usuario / Negocio</th>
-              <th style={{ padding: '8px' }}>Correo</th>
-              <th style={{ padding: '8px' }}>Sedes</th>
-              <th style={{ padding: '8px' }}>Tipo de Plan</th>
-              <th style={{ padding: '8px' }}>Estado de Acceso</th>
-              <th style={{ padding: '8px', textAlign: 'right' }}>Acción</th>
+            <tr>
+              <th>Usuario / Negocio</th>
+              <th>Correo</th>
+              <th>Sedes</th>
+              <th>Plan</th>
+              <th>Estado</th>
+              <th style={{ textAlign: 'right' }}>Acción</th>
             </tr>
           </thead>
           <tbody>
             {users.map(u => (
-              <tr key={u.id} style={{ borderBottom: '1px solid rgba(255,255,255,0.05)' }}>
-                <td style={{ padding: '10px 8px', fontWeight: 600 }}>
-                  {u.name} {u.role === 'admin' && <span className="badge badge-purple" style={{ fontSize: '0.65rem' }}>Admin</span>}
+              <tr key={u.id}>
+                <td style={{ fontWeight: 600, color: 'var(--text-main)' }}>
+                  {u.name} {u.role === 'admin' && <span className="badge badge-amber" style={{ fontSize: '0.62rem', marginLeft: '6px' }}>Admin</span>}
                 </td>
-                <td style={{ padding: '10px 8px', color: 'var(--text-muted)' }}>{u.email}</td>
-                <td style={{ padding: '10px 8px' }}>
-                  <span className="badge badge-purple">{u.venues_count} sedes</span>
+                <td>{u.email}</td>
+                <td>
+                  <span className="badge badge-blue">{u.venues_count} sedes</span>
                 </td>
-                <td style={{ padding: '10px 8px' }}>
+                <td>
                   <select
                     value={u.plan_type}
                     onChange={(e) => updatePlanType(u.id, e.target.value)}
                     disabled={updatingId === u.id || u.role === 'admin'}
                     className="input-field"
-                    style={{ padding: '4px 8px', fontSize: '0.78rem', width: 'auto' }}
+                    style={{ padding: '5px 8px', fontSize: '0.8rem', width: 'auto' }}
                   >
                     <option value="basico">Plan Básico</option>
                     <option value="pro">Plan Pro</option>
                     <option value="premium">Plan Premium</option>
                   </select>
                 </td>
-                <td style={{ padding: '10px 8px' }}>
+                <td>
                   {u.is_paid === 1 ? (
                     <span className="badge badge-green">
                       <CheckCircle2 size={12} /> Habilitado
@@ -139,15 +139,16 @@ export function AdminUsersManager({ token }) {
                     </span>
                   )}
                 </td>
-                <td style={{ padding: '10px 8px', textAlign: 'right' }}>
+                <td style={{ textAlign: 'right' }}>
                   {u.role !== 'admin' && (
                     <button
+                      type="button"
                       onClick={() => toggleUserPayment(u.id, u.is_paid)}
                       disabled={updatingId === u.id}
-                      className={u.is_paid === 1 ? 'btn-secondary' : 'btn-primary'}
-                      style={{ padding: '5px 10px', fontSize: '0.75rem', borderColor: u.is_paid === 1 ? '#ef4444' : undefined }}
+                      className={u.is_paid === 1 ? 'btn-secondary btn-ghost-danger' : 'btn-primary'}
+                      style={{ width: 'auto', padding: '6px 12px', fontSize: '0.78rem' }}
                     >
-                      {updatingId === u.id ? '...' : u.is_paid === 1 ? '⛔ Bloquear Acceso' : '✅ Habilitar Acceso'}
+                      {updatingId === u.id ? '...' : u.is_paid === 1 ? 'Bloquear' : 'Habilitar'}
                     </button>
                   )}
                 </td>

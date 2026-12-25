@@ -1,29 +1,28 @@
 import React, { useEffect, useRef, useState } from 'react';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
+import { Search, MapPin } from 'lucide-react';
 
-// Tile provider options (All 100% FREE - ZERO API KEYS NEEDED)
 const MAP_STYLES = {
   osm: {
-    name: '🗺️ Estándar',
+    name: 'Estándar',
     url: 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
     attribution: '&copy; Colaboradores del mapa'
   },
   voyager: {
-    name: '🎨 Callejero',
+    name: 'Callejero',
     url: 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',
     attribution: '&copy; Datos cartográficos'
   }
 };
 
-// Custom Glowing Neon SVG Marker Icon
-const customNeonIcon = L.divIcon({
+const customBrandIcon = L.divIcon({
   className: 'custom-leaflet-marker',
   html: `
     <div style="
       position: relative;
-      width: 36px;
-      height: 36px;
+      width: 38px;
+      height: 38px;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -31,23 +30,22 @@ const customNeonIcon = L.divIcon({
     ">
       <div style="
         position: absolute;
-        width: 36px;
-        height: 36px;
+        width: 38px;
+        height: 38px;
         border-radius: 50%;
-        background: rgba(99, 102, 241, 0.4);
-        box-shadow: 0 0 20px #6366f1, 0 0 35px #ec4899;
-        animation: radar-pulse 2s infinite ease-in-out;
+        background: rgba(37, 99, 235, 0.28);
+        animation: radar-pulse 2.2s infinite ease-in-out;
       "></div>
       <div style="
-        width: 30px;
-        height: 30px;
+        width: 32px;
+        height: 32px;
         border-radius: 50%;
-        background: linear-gradient(135deg, #6366f1, #ec4899);
-        border: 2px solid #ffffff;
+        background: linear-gradient(135deg, #1d4ed8, #0ea5e9);
+        border: 3px solid #ffffff;
         display: flex;
         align-items: center;
         justify-content: center;
-        box-shadow: 0 4px 15px rgba(0,0,0,0.6);
+        box-shadow: 0 4px 14px rgba(15, 23, 42, 0.35);
       ">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
           <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
@@ -56,8 +54,8 @@ const customNeonIcon = L.divIcon({
       </div>
     </div>
   `,
-  iconSize: [36, 36],
-  iconAnchor: [18, 36]
+  iconSize: [38, 38],
+  iconAnchor: [19, 38]
 });
 
 export function MapPicker({ latitude, longitude, radius, onChangeLocation }) {
@@ -72,7 +70,6 @@ export function MapPicker({ latitude, longitude, radius, onChangeLocation }) {
   const [searchResults, setSearchResults] = useState([]);
   const [isSearching, setIsSearching] = useState(false);
 
-  // Initialize Map
   useEffect(() => {
     if (!mapContainerRef.current) return;
 
@@ -86,44 +83,39 @@ export function MapPicker({ latitude, longitude, radius, onChangeLocation }) {
         zoomControl: true
       });
 
-      // Default OpenStreetMap tile layer
       const styleConfig = MAP_STYLES[mapStyleKey];
       const tileLayer = L.tileLayer(styleConfig.url, {
         attribution: styleConfig.attribution,
         maxZoom: 19
       }).addTo(map);
 
-      // Neon Marker
       const marker = L.marker([initialLat, initialLng], {
-        icon: customNeonIcon,
+        icon: customBrandIcon,
         draggable: true
       }).addTo(map);
 
       marker.bindPopup(`
-        <div style="font-family: sans-serif; text-align: center; color: #111;">
-          <strong style="color: #6366f1; font-size: 1rem;">📍 Ubicación del Local</strong><br>
-          <span style="font-size: 0.8rem; color: #666;">Arrastra este pin o haz clic en el mapa</span>
+        <div style="font-family: Inter, sans-serif; text-align: center; color: #0f172a; padding: 2px;">
+          <strong style="color: #2563eb; font-size: 0.9rem;">Ubicación del local</strong><br>
+          <span style="font-size: 0.78rem; color: #64748b;">Arrastra el pin o haz clic en el mapa</span>
         </div>
       `).openPopup();
 
-      // Geofence Circle
       const circle = L.circle([initialLat, initialLng], {
-        color: '#6366f1',
-        fillColor: '#6366f1',
-        fillOpacity: 0.25,
+        color: '#2563eb',
+        fillColor: '#3b82f6',
+        fillOpacity: 0.16,
         weight: 2,
         dashArray: '6, 6',
         radius: Number(radius) || 50
       }).addTo(map);
 
-      // Marker drag event
       marker.on('dragend', () => {
         const pos = marker.getLatLng();
         circle.setLatLng(pos);
         onChangeLocation(pos.lat, pos.lng);
       });
 
-      // Map click event
       map.on('click', (e) => {
         const { lat, lng } = e.latlng;
         marker.setLatLng([lat, lng]);
@@ -131,7 +123,6 @@ export function MapPicker({ latitude, longitude, radius, onChangeLocation }) {
         onChangeLocation(lat, lng);
       });
 
-      // Invalidate size after mount to ensure perfect rendering
       setTimeout(() => {
         map.invalidateSize();
       }, 300);
@@ -150,14 +141,12 @@ export function MapPicker({ latitude, longitude, radius, onChangeLocation }) {
     };
   }, []);
 
-  // Update map style tiles
   useEffect(() => {
     if (!mapRef.current || !tileLayerRef.current) return;
     const styleConfig = MAP_STYLES[mapStyleKey];
     tileLayerRef.current.setUrl(styleConfig.url);
   }, [mapStyleKey]);
 
-  // Update marker position & circle radius when props change
   useEffect(() => {
     if (!mapRef.current || !markerRef.current || !circleRef.current) return;
 
@@ -175,7 +164,6 @@ export function MapPicker({ latitude, longitude, radius, onChangeLocation }) {
     circleRef.current.setRadius(rad);
   }, [latitude, longitude, radius]);
 
-  // Search Address via Geocoding API
   const handleSearchAddress = async (e) => {
     e.preventDefault();
     if (!searchQuery.trim()) return;
@@ -210,58 +198,78 @@ export function MapPicker({ latitude, longitude, radius, onChangeLocation }) {
   };
 
   return (
-    <div style={{ width: '100%', marginBottom: '1.25rem' }}>
-      
-      {/* Top Map Toolbar */}
+    <div style={{ width: '100%' }}>
+
+      {/* Style Toggle */}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px', marginBottom: '8px' }}>
-        
-        {/* Style Selector */}
-        <div style={{ display: 'flex', gap: '4px', flexWrap: 'wrap' }}>
-          {Object.keys(MAP_STYLES).map((key) => (
-            <button
-              key={key}
-              type="button"
-              onClick={() => setMapStyleKey(key)}
-              className={mapStyleKey === key ? 'btn-primary' : 'btn-secondary'}
-              style={{ padding: '5px 10px', fontSize: '0.75rem', borderRadius: '8px' }}
-            >
-              {MAP_STYLES[key].name}
-            </button>
-          ))}
+        <div style={{
+          display: 'inline-flex', gap: '3px', padding: '3px',
+          background: 'var(--bg-subtle)', border: '1px solid var(--border)', borderRadius: '10px'
+        }}>
+          {Object.keys(MAP_STYLES).map((key) => {
+            const active = mapStyleKey === key;
+            return (
+              <button
+                key={key}
+                type="button"
+                onClick={() => setMapStyleKey(key)}
+                style={{
+                  padding: '4px 11px',
+                  fontSize: '0.76rem',
+                  fontWeight: 600,
+                  borderRadius: '7px',
+                  border: 'none',
+                  cursor: 'pointer',
+                  background: active ? 'var(--bg-surface)' : 'transparent',
+                  color: active ? 'var(--primary)' : 'var(--text-muted)',
+                  boxShadow: active ? 'var(--shadow-xs)' : 'none',
+                  transition: 'all 0.15s ease'
+                }}
+              >
+                {MAP_STYLES[key].name}
+              </button>
+            );
+          })}
         </div>
 
-
+        <span style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
+          Geocerca: <strong style={{ color: 'var(--primary)' }}>{radius}m</strong>
+        </span>
       </div>
 
-      {/* Search Input for Address */}
-      <div style={{ position: 'relative', marginBottom: '8px' }}>
+      {/* Search Address */}
+      <div style={{ position: 'relative', marginBottom: '10px' }}>
         <form onSubmit={handleSearchAddress} style={{ display: 'flex', gap: '8px' }}>
-          <input
-            type="text"
-            placeholder="Buscar dirección, centro comercial o ciudad (Ej: El Poblado, Medellín)..."
-            className="input-field"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-          />
+          <div style={{ position: 'relative', flex: 1 }}>
+            <Search size={15} color="var(--text-subtle)" style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)', pointerEvents: 'none' }} />
+            <input
+              type="text"
+              placeholder="Buscar dirección, barrio o ciudad..."
+              className="input-field"
+              style={{ paddingLeft: '36px' }}
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+            />
+          </div>
           <button type="submit" className="btn-secondary" disabled={isSearching} style={{ whiteSpace: 'nowrap', padding: '0 16px' }}>
-            {isSearching ? 'Buscando...' : '🔍 Buscar'}
+            {isSearching ? 'Buscando...' : 'Buscar'}
           </button>
         </form>
 
-        {/* Search Results Dropdown */}
         {searchResults.length > 0 && (
-          <div className="glass-card" style={{
+          <div style={{
             position: 'absolute',
             top: '100%',
             left: 0,
             right: 0,
             zIndex: 1000,
             marginTop: '4px',
-            maxHeight: '200px',
+            maxHeight: '220px',
             overflowY: 'auto',
-            background: 'rgba(15, 23, 42, 0.95)',
-            border: '1px solid var(--border-color)',
-            borderRadius: '10px'
+            background: '#ffffff',
+            border: '1px solid var(--border-strong)',
+            borderRadius: '12px',
+            boxShadow: 'var(--shadow-lg)'
           }}>
             {searchResults.map((item, idx) => (
               <div
@@ -269,15 +277,20 @@ export function MapPicker({ latitude, longitude, radius, onChangeLocation }) {
                 onClick={() => selectSearchResult(item)}
                 style={{
                   padding: '10px 14px',
-                  fontSize: '0.85rem',
+                  fontSize: '0.84rem',
+                  color: 'var(--text-secondary)',
                   cursor: 'pointer',
-                  borderBottom: '1px solid rgba(255, 255, 255, 0.05)',
-                  transition: 'background 0.2s ease'
+                  borderBottom: idx < searchResults.length - 1 ? '1px solid var(--border)' : 'none',
+                  display: 'flex',
+                  alignItems: 'flex-start',
+                  gap: '8px',
+                  transition: 'background 0.15s ease'
                 }}
-                onMouseEnter={(e) => e.target.style.background = 'rgba(99, 102, 241, 0.2)'}
-                onMouseLeave={(e) => e.target.style.background = 'transparent'}
+                onMouseEnter={(e) => { e.currentTarget.style.background = 'var(--primary-soft)'; }}
+                onMouseLeave={(e) => { e.currentTarget.style.background = 'transparent'; }}
               >
-                📍 {item.display_name}
+                <MapPin size={15} color="var(--primary)" style={{ marginTop: '2px', flexShrink: 0 }} />
+                <span>{item.display_name}</span>
               </div>
             ))}
           </div>
@@ -289,18 +302,17 @@ export function MapPicker({ latitude, longitude, radius, onChangeLocation }) {
         ref={mapContainerRef}
         style={{
           width: '100%',
-          height: '350px',
-          borderRadius: '16px',
-          border: '1px solid rgba(99, 102, 241, 0.3)',
+          height: '330px',
+          borderRadius: '14px',
+          border: '1px solid var(--border-strong)',
           overflow: 'hidden',
-          boxShadow: '0 12px 35px rgba(0, 0, 0, 0.6)',
+          boxShadow: 'var(--shadow-sm)',
           zIndex: 1
         }}
       />
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '6px', fontSize: '0.78rem', color: 'var(--text-muted)' }}>
-        <span>💡 Arrastra el marcador neón para fijar la ubicación del local.</span>
-        <span>Geocerca: <strong style={{ color: '#6366f1' }}>{radius}m</strong> de radio</span>
-      </div>
+      <p style={{ fontSize: '0.78rem', color: 'var(--text-muted)', marginTop: '6px' }}>
+        Haz clic en el mapa o arrastra el marcador azul para fijar la entrada exacta de tu local.
+      </p>
     </div>
   );
 }

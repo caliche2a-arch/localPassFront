@@ -1,10 +1,11 @@
 import React, { useState, useEffect, useRef } from 'react';
 import {
   MapPin, CheckCircle, AlertTriangle, Smartphone, ShieldCheck,
-  Navigation, RefreshCw, Clock, Award, User, Phone, Mail, Send, Sparkles
+  Navigation, RefreshCw, Clock, Award, User, Phone, Mail, Send, Sparkles, MessageCircle
 } from 'lucide-react';
 import confetti from 'canvas-confetti';
 import { API_BASE_URL } from '../config';
+import { LocalPassLogo } from './LocalPassLogo';
 
 // ── Cookie Helpers ──────────────────────────────────────────────────────────
 function getCookie(name) {
@@ -24,29 +25,24 @@ function setCookie(name, value, days = 365) {
 }
 
 // ── Deterministic Device Hardware Fingerprint (Screen + GPU + WebGL + Canvas) ─
-// Does NOT depend on cookies or localStorage! Survives camera ephemeral webviews & private tabs!
 function getDeviceFingerprint() {
   try {
     const parts = [];
 
-    // Screen geometry
     if (typeof window !== 'undefined' && window.screen) {
       parts.push(`${window.screen.width}x${window.screen.height}x${window.screen.colorDepth}x${window.devicePixelRatio || 1}`);
     }
 
-    // Timezone
     try {
       parts.push(Intl.DateTimeFormat().resolvedOptions().timeZone || '');
     } catch (e) {}
 
-    // Hardware & Platform
     if (typeof navigator !== 'undefined') {
       parts.push(navigator.language || '');
       parts.push(navigator.hardwareConcurrency || '');
       parts.push(navigator.platform || '');
     }
 
-    // WebGL Unmasked GPU Renderer
     try {
       const canvas = document.createElement('canvas');
       const gl = canvas.getContext('webgl') || canvas.getContext('experimental-webgl');
@@ -59,7 +55,6 @@ function getDeviceFingerprint() {
       }
     } catch (e) {}
 
-    // Canvas 2D graphic rendering hash
     try {
       const canvas = document.createElement('canvas');
       canvas.width = 160;
@@ -76,7 +71,6 @@ function getDeviceFingerprint() {
       }
     } catch (e) {}
 
-    // Fast DJB2 hash
     const str = parts.join('###');
     let hash = 5381;
     for (let i = 0; i < str.length; i++) {
@@ -89,7 +83,7 @@ function getDeviceFingerprint() {
   }
 }
 
-// ── Multi-Layer Device ID (localStorage + Cookie + sessionStorage) ──────────
+// ── Multi-Layer Device ID ───────────────────────────────────────────────────
 function getOrCreateDeviceId() {
   let id = null;
   try { id = localStorage.getItem('localpass_device_id'); } catch (e) {}
@@ -100,14 +94,13 @@ function getOrCreateDeviceId() {
   if (!id) {
     id = 'dev_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 10);
   }
-  // Persist everywhere
   try { localStorage.setItem('localpass_device_id', id); } catch (e) {}
   try { sessionStorage.setItem('localpass_device_id', id); } catch (e) {}
   setCookie('localpass_device_id', id);
   return id;
 }
 
-// ── Multi-Layer Phone (venue-scoped + global fallbacks) ──────────────────────
+// ── Multi-Layer Phone ───────────────────────────────────────────────────────
 function getStoredPhone(venueSlug) {
   let phone = '';
   try {
@@ -165,16 +158,16 @@ export function PublicCheckIn({ venueSlug = 'cafe-gourmet-central' }) {
   const [userLocation, setUserLocation] = useState(null);
 
   // Identity state
-  const [isKnownDevice, setIsKnownDevice]         = useState(null); // null = checking, true/false
-  const [recognizedCustomer, setRecognizedCustomer] = useState(null);
+  const [isKnownDevice, setIsKnownDevice]             = useState(null);
+  const [recognizedCustomer, setRecognizedCustomer]   = useState(null);
 
-  // First-time or fallback registration form
+  // Form
   const [phone, setPhone] = useState(getStoredPhone(cleanSlug));
   const [name, setName]   = useState(getStoredName());
   const [email, setEmail] = useState('');
-  const [isCheckingPhone, setIsCheckingPhone]     = useState(false);
+  const [isCheckingPhone, setIsCheckingPhone]             = useState(false);
   const [isReturningIdentified, setIsReturningIdentified] = useState(false);
-  const [returningInfo, setReturningInfo]         = useState(null);
+  const [returningInfo, setReturningInfo]                 = useState(null);
 
   const [submitting, setSubmitting]       = useState(false);
   const [checkInResult, setCheckInResult] = useState(null);
@@ -201,7 +194,6 @@ export function PublicCheckIn({ venueSlug = 'cafe-gourmet-central' }) {
     }
   };
 
-  // Step 1: Check if this device is already registered (device_id OR hardware fingerprint OR phone)
   const checkDeviceAndStart = async (venueObj) => {
     try {
       const storedPhone = getStoredPhone(venueObj.slug);
@@ -213,14 +205,12 @@ export function PublicCheckIn({ venueSlug = 'cafe-gourmet-central' }) {
       const data = await res.json();
 
       if (data.exists) {
-        // Returning customer → auto check-in flow 100% zero-form
         setIsKnownDevice(true);
         setRecognizedCustomer(data);
         if (data.name) saveCustomerName(data.name);
         if (data.phone) saveCustomerPhone(venueObj.slug, data.phone);
         startGpsAndCheckin(venueObj);
       } else {
-        // New or unrecognized customer → show form
         setIsKnownDevice(false);
         if (storedPhone) {
           lookupPhone(storedPhone, venueObj);
@@ -228,13 +218,11 @@ export function PublicCheckIn({ venueSlug = 'cafe-gourmet-central' }) {
         startGpsOnly();
       }
     } catch (e) {
-      // If verify fails, show form
       setIsKnownDevice(false);
       startGpsOnly();
     }
   };
 
-  // Lookup phone dynamically when typed in form
   const lookupPhone = async (phoneVal, venueObj = venue) => {
     const clean = String(phoneVal).replace(/[^0-9]/g, '');
     if (clean.length >= 7 && venueObj) {
@@ -274,7 +262,6 @@ export function PublicCheckIn({ venueSlug = 'cafe-gourmet-central' }) {
     }
   };
 
-  // For RETURNING customers: GPS → auto check-in immediately
   const startGpsAndCheckin = (venueObj) => {
     setIsGettingGps(true);
     setGpsError(null);
@@ -296,7 +283,6 @@ export function PublicCheckIn({ venueSlug = 'cafe-gourmet-central' }) {
         if (dist <= venueObj.geofence_radius) {
           await doCheckin(coords, venueObj);
         }
-        // If outside radius: show distance indicator with retry button
       },
       (err) => {
         console.warn('GPS Error:', err.message);
@@ -307,7 +293,6 @@ export function PublicCheckIn({ venueSlug = 'cafe-gourmet-central' }) {
     );
   };
 
-  // For NEW customers: get GPS silently in background while they fill the form
   const startGpsOnly = () => {
     if (!navigator.geolocation) return;
     setIsGettingGps(true);
@@ -324,7 +309,6 @@ export function PublicCheckIn({ venueSlug = 'cafe-gourmet-central' }) {
     );
   };
 
-  // Actual check-in API call
   const doCheckin = async (coords, venueObj, formData = {}) => {
     setSubmitting(true);
     setCheckInResult(null);
@@ -351,7 +335,6 @@ export function PublicCheckIn({ venueSlug = 'cafe-gourmet-central' }) {
       const data = await res.json();
 
       if (res.ok) {
-        // Guardar teléfono y nombre en múltiples capas para que nunca se pierda
         if (submitPhone) saveCustomerPhone(venueObj.slug, submitPhone);
         if (submitName) saveCustomerName(submitName);
 
@@ -382,7 +365,6 @@ export function PublicCheckIn({ venueSlug = 'cafe-gourmet-central' }) {
     }
   };
 
-  // Form submit for FIRST-TIME or IDENTIFIED returning customers
   const handleFormSubmit = async (e) => {
     e.preventDefault();
     if (!userLocation) {
@@ -410,89 +392,134 @@ export function PublicCheckIn({ venueSlug = 'cafe-gourmet-central' }) {
     : null;
   const isWithinRadius = distanceMeters !== null && distanceMeters <= (venue?.geofence_radius || 50);
 
-  // ── Loading ──────────────────────────────────────────────────────
+  // Loading
   if (loading) {
     return (
-      <div style={{ padding: '3rem', textAlign: 'center' }}>
+      <div style={{ maxWidth: 440, margin: '2rem auto', padding: '3rem 1.5rem', textAlign: 'center' }}>
         <div className="radar-circle scanning">
-          <Smartphone size={32} color="#6366f1" />
+          <Smartphone size={28} color="var(--primary)" />
         </div>
-        <h3 className="gradient-text" style={{ fontSize: '1.2rem', marginTop: '1rem' }}>
+        <h3 style={{ fontSize: '1.12rem', fontWeight: 700, marginTop: '1.25rem' }}>
           Conectando con el local...
         </h3>
+        <p style={{ fontSize: '0.84rem', color: 'var(--text-muted)', marginTop: '4px' }}>
+          Un momento por favor
+        </p>
       </div>
     );
   }
 
-  // ── Error ────────────────────────────────────────────────────────
+  // Error
   if (error || !venue) {
     return (
-      <div className="glass-card" style={{ padding: '2rem', maxWidth: '500px', margin: '2rem auto', textAlign: 'center' }}>
-        <AlertTriangle size={48} color="#ef4444" style={{ margin: '0 auto 1rem' }} />
-        <h2 style={{ color: '#ef4444', marginBottom: '0.5rem' }}>Local No Encontrado</h2>
-        <p style={{ color: 'var(--text-muted)', marginBottom: '1.5rem' }}>
-          La URL o código NFC/QR escaneado no coincide con ningún local activo.
+      <div className="surface-card" style={{ padding: '2.5rem 1.5rem', maxWidth: 440, margin: '2rem auto', textAlign: 'center' }}>
+        <div style={{
+          width: 56, height: 56, borderRadius: '50%', background: 'var(--red-soft)',
+          color: 'var(--red)', display: 'flex', alignItems: 'center', justifyContent: 'center',
+          margin: '0 auto 1rem'
+        }}>
+          <AlertTriangle size={28} />
+        </div>
+        <h2 style={{ fontSize: '1.25rem', fontWeight: 800, marginBottom: '0.5rem' }}>
+          Local no encontrado
+        </h2>
+        <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem', lineHeight: 1.5 }}>
+          El código QR o sticker NFC escaneado no coincide con ningún local activo.
         </p>
       </div>
     );
   }
 
   return (
-    <div style={{ maxWidth: '480px', margin: '0 auto', padding: '1rem' }}>
+    <div style={{ maxWidth: '450px', margin: '0 auto', paddingTop: '0.25rem' }}>
 
-      {/* Header */}
-      <div className="glass-card" style={{ padding: '1.5rem', textAlign: 'center', marginBottom: '1.5rem', position: 'relative', overflow: 'hidden' }}>
-        <div style={{ position: 'absolute', top: 10, right: 10 }}>
-          <span className="badge badge-purple"><Smartphone size={12} /> NFC · QR</span>
+      {/* Digital Pass Header Card */}
+      <div
+        className="surface-card"
+        style={{
+          overflow: 'hidden',
+          marginBottom: '1rem',
+          borderRadius: '20px',
+          boxShadow: 'var(--shadow-md)'
+        }}
+      >
+        <div style={{
+          background: 'linear-gradient(135deg, #1d4ed8 0%, #2563eb 55%, #0ea5e9 100%)',
+          padding: '1.4rem 1.5rem 1.5rem',
+          color: '#ffffff',
+          position: 'relative'
+        }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.15rem' }}>
+            <LocalPassLogo size={26} variant="light" />
+            <span style={{
+              display: 'inline-flex', alignItems: 'center', gap: '5px',
+              background: 'rgba(255,255,255,0.18)', border: '1px solid rgba(255,255,255,0.28)',
+              padding: '3px 10px', borderRadius: '999px', fontSize: '0.72rem', fontWeight: 600
+            }}>
+              <Smartphone size={12} /> NFC · QR
+            </span>
+          </div>
+
+          <h1 style={{ fontSize: '1.45rem', fontWeight: 800, color: '#ffffff', margin: 0, lineHeight: 1.2 }}>
+            {venue.name}
+          </h1>
+          <p style={{ fontSize: '0.84rem', color: 'rgba(255,255,255,0.88)', marginTop: '0.35rem', display: 'flex', alignItems: 'center', gap: '5px' }}>
+            <MapPin size={13} /> {venue.address}
+          </p>
         </div>
-        <div style={{ width: 60, height: 60, borderRadius: '50%', background: 'linear-gradient(135deg, #6366f1, #ec4899)', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 0.75rem auto', boxShadow: '0 4px 15px rgba(99, 102, 241, 0.4)' }}>
-          <MapPin size={28} color="#ffffff" />
-        </div>
-        <h1 style={{ fontSize: '1.5rem', fontWeight: 800 }} className="gradient-text">{venue.name}</h1>
-        <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)', marginTop: '0.25rem' }}>{venue.address}</p>
       </div>
 
-      {/* ── RETURNING CUSTOMER: Auto check-in mode ─────────────────── */}
+      {/* Returning Customer Auto Check-in */}
       {isKnownDevice === true && !checkInResult && (
-        <div className="glass-card" style={{ padding: '1.5rem 1.25rem', marginBottom: '1.5rem', textAlign: 'center' }}>
+        <div className="surface-card" style={{ padding: '2rem 1.5rem', marginBottom: '1rem', textAlign: 'center', borderRadius: '20px' }}>
           {recognizedCustomer?.name && (
-            <div style={{ marginBottom: '1rem', display: 'inline-flex', alignItems: 'center', gap: '6px', background: 'rgba(99,102,241,0.12)', border: '1px solid rgba(99,102,241,0.3)', borderRadius: 20, padding: '6px 14px', fontSize: '0.85rem', color: '#a5b4fc' }}>
-              <Sparkles size={14} color="#818cf8" /> ¡Hola, {recognizedCustomer.name}!
+            <div className="badge badge-blue" style={{ marginBottom: '1.25rem', padding: '5px 14px', fontSize: '0.84rem' }}>
+              <Sparkles size={13} /> ¡Hola, {recognizedCustomer.name}!
             </div>
           )}
 
           {isGettingGps || submitting ? (
             <div>
-              <div className="radar-circle scanning" style={{ width: 64, height: 64 }}>
-                {submitting ? <CheckCircle size={28} color="#6366f1" /> : <Navigation size={24} color="#6366f1" />}
+              <div className="radar-circle scanning">
+                {submitting ? <CheckCircle size={28} color="var(--primary)" /> : <Navigation size={24} color="var(--primary)" />}
               </div>
-              <p style={{ fontSize: '0.95rem', fontWeight: 600, color: '#e0e7ff', marginTop: '0.75rem' }}>
-                {submitting ? 'Registrando tu visita automáticamente...' : 'Verificando tu presencia en el local...'}
+              <p style={{ fontSize: '1rem', fontWeight: 700, color: 'var(--text-main)', marginTop: '1.1rem' }}>
+                {submitting ? 'Registrando tu visita...' : 'Verificando tu ubicación...'}
               </p>
-              <p style={{ fontSize: '0.78rem', color: 'var(--text-muted)', marginTop: '0.25rem' }}>
-                Dispositivo reconocido. Registro sin formulario ⚡
+              <p style={{ fontSize: '0.82rem', color: 'var(--text-muted)', marginTop: '4px' }}>
+                Te reconocimos. No necesitas llenar el formulario.
               </p>
             </div>
           ) : gpsError ? (
             <div>
-              <AlertTriangle size={32} color="#f59e0b" style={{ margin: '0 auto 0.5rem' }} />
-              <p style={{ fontSize: '0.85rem', color: '#fbbf24', marginBottom: '0.75rem' }}>{gpsError}</p>
-              <button onClick={() => startGpsAndCheckin(venue)} className="btn-secondary" style={{ fontSize: '0.8rem' }}>
-                <RefreshCw size={14} /> Activar GPS e Intentar
+              <div style={{
+                width: 56, height: 56, borderRadius: '50%', background: 'var(--amber-soft)',
+                color: 'var(--amber)', display: 'flex', alignItems: 'center', justifyContent: 'center',
+                margin: '0 auto 0.85rem'
+              }}>
+                <AlertTriangle size={26} />
+              </div>
+              <p style={{ fontSize: '0.88rem', color: 'var(--text-secondary)', fontWeight: 500, marginBottom: '1rem' }}>
+                {gpsError}
+              </p>
+              <button type="button" onClick={() => startGpsAndCheckin(venue)} className="btn-primary" style={{ width: 'auto', padding: '10px 20px' }}>
+                <RefreshCw size={15} /> Activar GPS y reintentar
               </button>
             </div>
           ) : distanceMeters !== null && !isWithinRadius ? (
             <div>
-              <div className="radar-circle invalid" style={{ width: 70, height: 70 }}>
-                <AlertTriangle size={36} color="#ef4444" />
+              <div className="radar-circle invalid">
+                <AlertTriangle size={30} color="var(--red)" />
               </div>
-              <span className="badge badge-red" style={{ fontSize: '0.8rem', padding: '6px 12px', marginTop: '0.5rem', display: 'inline-flex' }}>
-                ⛔ Fuera de Rango · {distanceMeters}m del local
-              </span>
-              <p style={{ fontSize: '0.8rem', color: '#f87171', marginTop: '0.5rem' }}>
-                Acércate al local. El límite es {venue.geofence_radius}m.
+              <div style={{ marginTop: '1rem' }}>
+                <span className="badge badge-red" style={{ fontSize: '0.8rem', padding: '5px 12px' }}>
+                  Fuera de rango · {distanceMeters}m del local
+                </span>
+              </div>
+              <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)', marginTop: '0.6rem', marginBottom: '1rem' }}>
+                Acércate al establecimiento. El límite es {venue.geofence_radius} metros.
               </p>
-              <button onClick={() => startGpsAndCheckin(venue)} className="btn-secondary" style={{ fontSize: '0.8rem', marginTop: '0.75rem' }}>
+              <button type="button" onClick={() => startGpsAndCheckin(venue)} className="btn-secondary">
                 <RefreshCw size={14} /> Reintentar
               </button>
             </div>
@@ -500,96 +527,124 @@ export function PublicCheckIn({ venueSlug = 'cafe-gourmet-central' }) {
         </div>
       )}
 
-      {/* ── NEW OR RECONNECTING CUSTOMER FORM ─────────────────────── */}
+      {/* New / Reconnecting Customer Form */}
       {isKnownDevice === false && !checkInResult && (
-        <form onSubmit={handleFormSubmit} className="glass-card" style={{ padding: '1.5rem', marginBottom: '1.5rem' }}>
-          <div style={{ marginBottom: '1.25rem' }}>
-            <h2 style={{ fontSize: '1.1rem', margin: 0, display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <User size={18} color="#6366f1" />
-              {isReturningIdentified ? '¡Te hemos reconocido!' : 'Registro de Visita'}
+        <form onSubmit={handleFormSubmit} className="surface-card" style={{ padding: '1.5rem', marginBottom: '1rem', borderRadius: '20px' }}>
+          <div style={{ marginBottom: '1.15rem' }}>
+            <h2 style={{ fontSize: '1.15rem', fontWeight: 800, margin: 0 }}>
+              {isReturningIdentified ? '¡Qué bueno verte de nuevo!' : 'Registra tu visita'}
             </h2>
-            <p style={{ fontSize: '0.78rem', color: 'var(--text-muted)', marginTop: '0.4rem' }}>
+            <p style={{ fontSize: '0.84rem', color: 'var(--text-muted)', marginTop: '4px' }}>
               {isReturningIdentified
-                ? `Bienvenido(a) de nuevo, ${returningInfo?.name || 'amigo(a)'}. Presiona el botón para confirmar tu visita.`
-                : 'Ingresa tus datos una sola vez. Las próximas visitas serán automáticas.'}
+                ? `Confirma tus datos para sumar tu visita en ${venue.name}.`
+                : 'Solo la primera vez. Tus próximas visitas serán automáticas.'}
             </p>
           </div>
 
-          {/* Banner if customer was recognized by phone */}
           {isReturningIdentified && (
-            <div style={{ background: 'rgba(16,185,129,0.12)', border: '1px solid rgba(16,185,129,0.3)', borderRadius: 12, padding: '10px 14px', marginBottom: '1.25rem', display: 'flex', alignItems: 'center', gap: '10px' }}>
-              <CheckCircle size={20} color="#34d399" />
-              <div style={{ fontSize: '0.82rem', color: '#d1fae5' }}>
-                <strong>Cliente Reconocido:</strong> {returningInfo?.name}
-                <div style={{ fontSize: '0.72rem', color: '#a7f3d0' }}>
-                  Has realizado {returningInfo?.visits_count || 1} visita(s) anteriores.
-                </div>
+            <div style={{
+              background: 'var(--emerald-soft)',
+              border: '1px solid var(--emerald-border)',
+              borderRadius: '12px',
+              padding: '10px 12px',
+              marginBottom: '1rem',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '10px'
+            }}>
+              <CheckCircle size={20} color="var(--emerald)" style={{ flexShrink: 0 }} />
+              <div style={{ fontSize: '0.82rem', color: '#065f46' }}>
+                <strong>{returningInfo?.name}</strong> — {returningInfo?.visits_count || 1} visita(s) anteriores.
               </div>
             </div>
           )}
 
-          {/* GPS status while filling */}
+          {/* GPS Status Pill */}
           {isGettingGps && (
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', background: 'rgba(99,102,241,0.08)', border: '1px solid rgba(99,102,241,0.2)', borderRadius: 10, padding: '8px 12px', marginBottom: '1rem', fontSize: '0.78rem', color: '#a5b4fc' }}>
-              <Navigation size={14} /> Obteniendo tu ubicación GPS en segundo plano...
+            <div style={{
+              display: 'flex', alignItems: 'center', gap: '8px',
+              background: 'var(--primary-soft)', border: '1px solid #bfdbfe',
+              borderRadius: '10px', padding: '8px 12px', marginBottom: '1rem',
+              fontSize: '0.8rem', color: 'var(--primary)', fontWeight: 500
+            }}>
+              <Navigation size={14} className="spin" /> Verificando tu ubicación GPS...
             </div>
           )}
           {userLocation && isWithinRadius && (
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', background: 'rgba(16,185,129,0.08)', border: '1px solid rgba(16,185,129,0.25)', borderRadius: 10, padding: '8px 12px', marginBottom: '1rem', fontSize: '0.78rem', color: '#34d399' }}>
-              <ShieldCheck size={14} /> Ubicación validada — estás en el local ✓
+            <div style={{
+              display: 'flex', alignItems: 'center', gap: '8px',
+              background: 'var(--emerald-soft)', border: '1px solid var(--emerald-border)',
+              borderRadius: '10px', padding: '8px 12px', marginBottom: '1rem',
+              fontSize: '0.8rem', color: 'var(--emerald)', fontWeight: 600
+            }}>
+              <ShieldCheck size={15} /> Ubicación verificada — estás en el local
+            </div>
+          )}
+          {userLocation && !isWithinRadius && (
+            <div style={{
+              display: 'flex', alignItems: 'center', gap: '8px',
+              background: 'var(--amber-soft)', border: '1px solid var(--amber-border)',
+              borderRadius: '10px', padding: '8px 12px', marginBottom: '1rem',
+              fontSize: '0.8rem', color: 'var(--amber)', fontWeight: 600
+            }}>
+              <AlertTriangle size={15} /> Estás a {distanceMeters}m (máx. {venue.geofence_radius}m)
             </div>
           )}
 
-          {/* Phone Field First (Key Identifier) */}
+          {/* Phone */}
           <div style={{ marginBottom: '1rem' }}>
-            <label className="input-label" style={{ display: 'flex', justifyContent: 'space-between' }}>
-              <span>Número de Celular *</span>
-              {isCheckingPhone && <span style={{ fontSize: '0.72rem', color: '#818cf8' }}>Buscando...</span>}
+            <label className="input-label" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+              <span>Número de celular *</span>
+              {isCheckingPhone && <span style={{ fontSize: '0.73rem', color: 'var(--primary)', fontWeight: 500 }}>Buscando...</span>}
             </label>
             <div style={{ position: 'relative' }}>
+              <Phone size={16} color="var(--text-subtle)" style={{ position: 'absolute', left: 13, top: '50%', transform: 'translateY(-50%)', pointerEvents: 'none' }} />
               <input
                 type="tel"
                 required
-                placeholder="Ej: 3001234567"
+                placeholder="Ej: 300 123 4567"
                 className="input-field"
+                style={{ paddingLeft: '38px' }}
                 value={phone}
                 onChange={handlePhoneInputChange}
                 onBlur={() => lookupPhone(phone, venue)}
               />
-              <Phone size={16} color="#9ca3af" style={{ position: 'absolute', right: 14, top: 14 }} />
             </div>
-            <p style={{ fontSize: '0.7rem', color: 'var(--text-muted)', marginTop: '0.25rem' }}>
-              Si ya te has registrado antes, escribe tu número para reconocerte de inmediato.
-            </p>
           </div>
 
+          {/* Full Name */}
           <div style={{ marginBottom: '1rem' }}>
-            <label className="input-label">Nombre Completo *</label>
+            <label className="input-label">Nombre completo *</label>
             <div style={{ position: 'relative' }}>
+              <User size={16} color="var(--text-subtle)" style={{ position: 'absolute', left: 13, top: '50%', transform: 'translateY(-50%)', pointerEvents: 'none' }} />
               <input
                 type="text"
                 required
                 placeholder="Ej: María Gómez"
                 className="input-field"
+                style={{ paddingLeft: '38px' }}
                 value={name}
                 onChange={(e) => setName(e.target.value)}
               />
-              <User size={16} color="#9ca3af" style={{ position: 'absolute', right: 14, top: 14 }} />
             </div>
           </div>
 
+          {/* Email */}
           {!isReturningIdentified && (
-            <div style={{ marginBottom: '1.5rem' }}>
-              <label className="input-label">Correo Electrónico (Opcional)</label>
+            <div style={{ marginBottom: '1.25rem' }}>
+              <label className="input-label">
+                Correo electrónico <span style={{ fontWeight: 400, color: 'var(--text-subtle)' }}>(opcional)</span>
+              </label>
               <div style={{ position: 'relative' }}>
+                <Mail size={16} color="var(--text-subtle)" style={{ position: 'absolute', left: 13, top: '50%', transform: 'translateY(-50%)', pointerEvents: 'none' }} />
                 <input
                   type="email"
-                  placeholder="Ej: maria@ejemplo.com"
+                  placeholder="Ej: maria@correo.com"
                   className="input-field"
+                  style={{ paddingLeft: '38px' }}
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                 />
-                <Mail size={16} color="#9ca3af" style={{ position: 'absolute', right: 14, top: 14 }} />
               </div>
             </div>
           )}
@@ -598,79 +653,123 @@ export function PublicCheckIn({ venueSlug = 'cafe-gourmet-central' }) {
             type="submit"
             disabled={submitting || (!userLocation && !isGettingGps)}
             className="btn-primary"
-            style={{ width: '100%', marginTop: '0.5rem' }}
+            style={{ padding: '13px 20px', fontSize: '0.95rem' }}
           >
             {submitting ? (
-              'Confirmando visita...'
+              <><RefreshCw size={16} className="spin" /> Confirmando visita...</>
             ) : isGettingGps ? (
               <><Navigation size={16} /> Esperando GPS...</>
             ) : !userLocation ? (
-              '⛔ GPS no disponible — activa la ubicación'
+              'Activa tu ubicación GPS'
             ) : !isWithinRadius ? (
-              `⛔ Fuera de rango (${distanceMeters}m del local)`
+              `Fuera de rango (${distanceMeters}m del local)`
             ) : isReturningIdentified ? (
-              <><Sparkles size={18} /> Confirmar Visita de {name.split(' ')[0]} ✓</>
+              <><Sparkles size={17} /> Confirmar visita de {name.split(' ')[0]}</>
             ) : (
-              <><Send size={18} /> Registrarme y Confirmar Visita</>
+              <><Send size={17} /> Registrar mi visita</>
             )}
           </button>
         </form>
       )}
 
-      {/* ── SUCCESS ──────────────────────────────────────────────── */}
+      {/* Success Pass Card */}
       {checkInResult?.success && (
-        <div className="glass-card" style={{ padding: '2rem 1.5rem', textAlign: 'center', marginBottom: '1.5rem', border: '1px solid rgba(16,185,129,0.4)', background: 'rgba(16,185,129,0.08)' }}>
-          <div style={{ width: 70, height: 70, borderRadius: '50%', background: 'linear-gradient(135deg, #10b981, #059669)', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 1rem auto', boxShadow: '0 6px 20px rgba(16,185,129,0.4)' }}>
-            <CheckCircle size={40} color="#ffffff" />
+        <div
+          className="surface-card"
+          style={{
+            padding: '2rem 1.5rem',
+            textAlign: 'center',
+            marginBottom: '1rem',
+            borderRadius: '20px',
+            borderColor: 'var(--emerald-border)',
+            boxShadow: 'var(--shadow-md)'
+          }}
+        >
+          <div style={{
+            width: 66, height: 66, borderRadius: '50%',
+            background: 'var(--emerald-soft)', border: '2px solid var(--emerald-border)',
+            color: 'var(--emerald)',
+            display: 'flex', alignItems: 'center', justifyContent: 'center',
+            margin: '0 auto 1rem'
+          }}>
+            <CheckCircle size={36} />
           </div>
-          <h2 style={{ fontSize: '1.4rem', color: '#ffffff', marginBottom: '0.25rem' }}>¡Visita Confirmada!</h2>
-          <p style={{ fontSize: '0.88rem', color: '#d1fae5', marginBottom: '1.25rem', lineHeight: '1.4' }}>
+          <h2 style={{ fontSize: '1.4rem', fontWeight: 800, color: 'var(--text-main)', marginBottom: '0.35rem' }}>
+            ¡Visita confirmada!
+          </h2>
+          <p style={{ fontSize: '0.9rem', color: 'var(--text-muted)', marginBottom: '1.35rem', lineHeight: 1.5 }}>
             {checkInResult.message}
           </p>
 
-          <div style={{ background: 'rgba(15,23,42,0.65)', border: '1px solid rgba(255,255,255,0.1)', borderRadius: 16, padding: '1.25rem', marginBottom: '1.25rem', textAlign: 'left' }}>
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
-              <div style={{ background: 'rgba(255,255,255,0.04)', padding: '10px 12px', borderRadius: 12, border: '1px solid rgba(255,255,255,0.05)' }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '6px', color: '#34d399', fontSize: '0.75rem', fontWeight: 600, marginBottom: '2px' }}>
-                  <Award size={14} /> Total Visitas
-                </div>
-                <span style={{ fontSize: '1.4rem', fontWeight: 800, color: '#ffffff' }}>{checkInResult.visits_count}</span>
-                <span style={{ fontSize: '0.68rem', color: 'var(--text-muted)', display: 'block' }}>en {checkInResult.venue_name || venue?.name}</span>
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px', textAlign: 'left', marginBottom: '0.85rem' }}>
+            <div style={{ background: 'var(--emerald-soft)', border: '1px solid var(--emerald-border)', padding: '12px', borderRadius: '14px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '5px', color: 'var(--emerald)', fontSize: '0.74rem', fontWeight: 700, marginBottom: '4px' }}>
+                <Award size={14} /> Total visitas
               </div>
-              <div style={{ background: 'rgba(255,255,255,0.04)', padding: '10px 12px', borderRadius: 12, border: '1px solid rgba(255,255,255,0.05)' }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '6px', color: '#a5b4fc', fontSize: '0.75rem', fontWeight: 600, marginBottom: '2px' }}>
-                  <ShieldCheck size={14} /> GPS Validado
-                </div>
-                <span style={{ fontSize: '1.4rem', fontWeight: 800, color: '#ffffff' }}>{distanceMeters ? `${distanceMeters}m` : '✓'}</span>
-                <span style={{ fontSize: '0.68rem', color: 'var(--text-muted)', display: 'block' }}>Presencia confirmada</span>
+              <span className="tabular-nums" style={{ fontSize: '1.6rem', fontWeight: 800, color: 'var(--text-main)', fontFamily: 'var(--font-heading)' }}>
+                {checkInResult.visits_count}
+              </span>
+              <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)', display: 'block', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                {checkInResult.venue_name || venue?.name}
+              </span>
+            </div>
+
+            <div style={{ background: 'var(--primary-soft)', border: '1px solid #bfdbfe', padding: '12px', borderRadius: '14px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '5px', color: 'var(--primary)', fontSize: '0.74rem', fontWeight: 700, marginBottom: '4px' }}>
+                <ShieldCheck size={14} /> GPS validado
               </div>
+              <span className="tabular-nums" style={{ fontSize: '1.6rem', fontWeight: 800, color: 'var(--text-main)', fontFamily: 'var(--font-heading)' }}>
+                {distanceMeters ? `${distanceMeters}m` : 'OK'}
+              </span>
+              <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)', display: 'block' }}>
+                Presencia verificada
+              </span>
             </div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', background: 'rgba(16,185,129,0.1)', padding: '8px 12px', borderRadius: 10, fontSize: '0.75rem', color: '#a7f3d0', marginTop: '10px' }}>
-              <Clock size={14} /> Registrado hoy a las {new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
-            </div>
+          </div>
+
+          <div style={{
+            display: 'inline-flex', alignItems: 'center', gap: '6px',
+            background: 'var(--bg-subtle)', padding: '6px 14px', borderRadius: '999px',
+            fontSize: '0.78rem', color: 'var(--text-muted)', fontWeight: 500
+          }}>
+            <Clock size={13} /> Registrado hoy a las {new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
           </div>
         </div>
       )}
 
-      {/* ── ERROR ────────────────────────────────────────────────── */}
+      {/* Error Card */}
       {checkInResult && !checkInResult.success && (
-        <div className="glass-card" style={{ padding: '1.5rem', textAlign: 'center', marginBottom: '1.5rem', border: '1px solid rgba(239,68,68,0.4)', background: 'rgba(239,68,68,0.08)' }}>
-          <AlertTriangle size={40} color="#ef4444" style={{ margin: '0 auto 0.75rem' }} />
-          <h3 style={{ color: '#ef4444', marginBottom: '0.5rem', fontSize: '1.1rem' }}>{checkInResult.error}</h3>
-          <p style={{ fontSize: '0.85rem', color: '#fca5a5', lineHeight: '1.4' }}>{checkInResult.message}</p>
+        <div
+          className="surface-card"
+          style={{
+            padding: '1.75rem 1.5rem',
+            textAlign: 'center',
+            marginBottom: '1rem',
+            borderRadius: '20px',
+            borderColor: 'var(--red-border)',
+            background: 'var(--red-soft)'
+          }}
+        >
+          <AlertTriangle size={36} color="var(--red)" style={{ margin: '0 auto 0.65rem', display: 'block' }} />
+          <h3 style={{ color: 'var(--red)', marginBottom: '0.4rem', fontSize: '1.08rem', fontWeight: 700 }}>
+            {checkInResult.error}
+          </h3>
+          <p style={{ fontSize: '0.86rem', color: '#991b1b', lineHeight: 1.5 }}>
+            {checkInResult.message}
+          </p>
         </div>
       )}
 
-      {/* Footer */}
-      <div style={{ marginTop: '2rem', textAlign: 'center' }}>
+      {/* Help Link */}
+      <div style={{ marginTop: '1.25rem', textAlign: 'center' }}>
         <a
           href="https://wa.me/573183763021?text=Hola,%20tengo%20un%20inconveniente%20registrando%20mi%20visita"
           target="_blank"
           rel="noopener noreferrer"
-          className="btn-secondary btn-whatsapp"
-          style={{ textDecoration: 'none', display: 'inline-flex', padding: '8px 16px', fontSize: '0.85rem' }}
+          className="btn-secondary"
+          style={{ borderRadius: '999px', padding: '7px 16px', fontSize: '0.8rem' }}
         >
-          ¿Problemas? Contactar Soporte
+          <MessageCircle size={14} color="#16a34a" /> ¿Problemas? Escribir a soporte
         </a>
       </div>
 
