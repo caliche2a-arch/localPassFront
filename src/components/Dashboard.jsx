@@ -208,7 +208,7 @@ function LandingPage({ onOpenAuth, onNavigateToCheckin }) {
             <div className="phone-screen">
               <div className="phone-notch" />
               <div style={{
-                background: 'linear-gradient(135deg, #0b1221 0%, #1e3a8a 100%)',
+                background: 'linear-gradient(135deg, #0b1221 0%, #064e3b 100%)',
                 padding: '16px 14px',
                 margin: '10px 10px 0',
                 borderRadius: '16px',
@@ -249,8 +249,8 @@ function LandingPage({ onOpenAuth, onNavigateToCheckin }) {
                     <div style={{ fontSize: '0.62rem', fontWeight: 700, color: '#059669' }}>VISITAS</div>
                     <div style={{ fontSize: '1.25rem', fontWeight: 800, color: '#0b1221' }}>5</div>
                   </div>
-                  <div style={{ background: '#eff6ff', border: '1px solid #bfdbfe', borderRadius: '11px', padding: '8px 10px' }}>
-                    <div style={{ fontSize: '0.62rem', fontWeight: 700, color: '#2563eb' }}>GPS</div>
+                  <div style={{ background: '#f1f5f9', border: '1px solid #cbd5e1', borderRadius: '11px', padding: '8px 10px' }}>
+                    <div style={{ fontSize: '0.62rem', fontWeight: 700, color: '#059669' }}>GPS</div>
                     <div style={{ fontSize: '1.25rem', fontWeight: 800, color: '#0b1221' }}>8m</div>
                   </div>
                 </div>
@@ -580,10 +580,10 @@ export function Dashboard({ token, venueId, venues = [], onSelectVenue, onNaviga
 
       {/* Onboarding Checklist (Only shown when 0 visits yet) */}
       {stats.total_visits === 0 && (
-        <section className="surface-card" style={{ padding: '1.25rem 1.4rem', borderColor: '#bfdbfe', background: 'var(--primary-soft)' }}>
+        <section className="surface-card" style={{ padding: '1.25rem 1.4rem', borderColor: 'var(--emerald-border)', background: 'var(--emerald-soft)' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '0.75rem' }}>
-            <Sparkles size={17} color="var(--primary)" />
-            <h3 style={{ fontSize: '0.96rem', fontWeight: 700, margin: 0, color: '#1e3a8a' }}>
+            <Sparkles size={17} color="var(--emerald)" />
+            <h3 style={{ fontSize: '0.96rem', fontWeight: 700, margin: 0, color: '#065f46' }}>
               Primeros pasos para activar {venue.name}
             </h3>
           </div>
@@ -606,7 +606,7 @@ export function Dashboard({ token, venueId, venues = [], onSelectVenue, onNaviga
               onClick={onNavigateToCheckin}
               style={{
                 display: 'flex', alignItems: 'center', gap: '9px', fontSize: '0.84rem',
-                color: '#1e3a8a', fontWeight: 600, background: 'none', border: 'none', cursor: 'pointer', padding: 0, textAlign: 'left'
+                color: '#065f46', fontWeight: 600, background: 'none', border: 'none', cursor: 'pointer', padding: 0, textAlign: 'left'
               }}
             >
               <Smartphone size={18} /> 3. Prueba tu 1.er check-in →

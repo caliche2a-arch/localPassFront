@@ -605,7 +605,7 @@ export function PublicCheckIn({ venueSlug = 'cafe-gourmet-central' }) {
               {isGettingGps && (
                 <div style={{
                   display: 'flex', alignItems: 'center', gap: '8px',
-                  background: 'var(--primary-soft)', border: '1px solid #bfdbfe',
+                  background: 'var(--primary-soft)', border: '1px solid #a7f3d0',
                   borderRadius: '10px', padding: '8px 12px', marginBottom: '1rem',
                   fontSize: '0.8rem', color: 'var(--primary)', fontWeight: 600
                 }}>
@@ -745,8 +745,8 @@ export function PublicCheckIn({ venueSlug = 'cafe-gourmet-central' }) {
                   </span>
                 </div>
 
-                <div style={{ background: 'var(--primary-soft)', border: '1px solid #bfdbfe', padding: '12px', borderRadius: '14px' }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '5px', color: 'var(--primary)', fontSize: '0.72rem', fontWeight: 700, marginBottom: '4px' }}>
+                <div style={{ background: 'var(--bg-subtle)', border: '1px solid var(--border)', padding: '12px', borderRadius: '14px' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '5px', color: 'var(--text-secondary)', fontSize: '0.72rem', fontWeight: 700, marginBottom: '4px' }}>
                     <ShieldCheck size={14} /> GPS VALIDADO
                   </div>
                   <span className="tabular-nums" style={{ fontSize: '1.7rem', fontWeight: 800, color: 'var(--text-main)', fontFamily: 'var(--font-heading)', lineHeight: 1.1 }}>

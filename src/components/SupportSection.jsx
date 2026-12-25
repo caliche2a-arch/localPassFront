@@ -103,22 +103,22 @@ export function SupportSection() {
             display: 'flex',
             alignItems: 'center',
             gap: '14px',
-            background: 'var(--primary-soft)',
-            borderColor: '#bfdbfe'
+            background: 'var(--bg-surface)',
+            borderColor: 'var(--border-strong)'
           }}
         >
           <div style={{
-            width: 48, height: 48, borderRadius: '14px', background: 'var(--primary)',
+            width: 48, height: 48, borderRadius: '14px', background: 'var(--obsidian)',
             color: '#ffffff', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0
           }}>
             <Phone size={23} />
           </div>
           <div style={{ flex: 1, minWidth: 0 }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '4px', fontWeight: 800, color: '#1e3a8a', fontSize: '1rem' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '4px', fontWeight: 800, color: 'var(--text-main)', fontSize: '1rem' }}>
               Llamar a soporte <ArrowUpRight size={16} />
             </div>
-            <div style={{ fontSize: '0.86rem', color: '#1d4ed8', marginTop: '2px' }}>318 376 3021</div>
-            <div style={{ fontSize: '0.73rem', color: '#2563eb', fontWeight: 600, marginTop: '2px' }}>Línea directa</div>
+            <div style={{ fontSize: '0.86rem', color: 'var(--text-secondary)', marginTop: '2px' }}>318 376 3021</div>
+            <div style={{ fontSize: '0.73rem', color: 'var(--emerald)', fontWeight: 600, marginTop: '2px' }}>Línea directa</div>
           </div>
         </a>
       </section>

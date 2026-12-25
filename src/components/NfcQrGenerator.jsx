@@ -137,8 +137,8 @@ export function NfcQrGenerator({ venue, venues = [], onSelectVenue, user, onOpen
           <div style={{
             display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '6px',
             marginTop: '1.35rem', padding: '7px 15px', borderRadius: '999px',
-            background: isDarkCard ? 'rgba(110,231,183,0.16)' : '#eff6ff',
-            color: isDarkCard ? '#6ee7b7' : '#1d4ed8',
+            background: isDarkCard ? 'rgba(110,231,183,0.16)' : '#ecfdf5',
+            color: isDarkCard ? '#6ee7b7' : '#059669',
             fontSize: '0.78rem', fontWeight: 700
           }}>
             <Smartphone size={14} /> Check-in rápido y seguro
@@ -278,16 +278,16 @@ export function NfcQrGenerator({ venue, venues = [], onSelectVenue, user, onOpen
 
           {/* Admin Tag Burner Payload */}
           {isSuperAdmin && (
-            <div className="surface-card" style={{ padding: '1.4rem 1.5rem', borderColor: '#bfdbfe', background: 'var(--primary-soft)' }}>
-              <h4 style={{ fontSize: '0.95rem', fontWeight: 700, color: '#1e40af', marginBottom: '0.35rem', display: 'flex', alignItems: 'center', gap: '7px' }}>
+            <div className="surface-card" style={{ padding: '1.4rem 1.5rem', borderColor: 'var(--emerald-border)', background: 'var(--emerald-soft)' }}>
+              <h4 style={{ fontSize: '0.95rem', fontWeight: 700, color: '#065f46', marginBottom: '0.35rem', display: 'flex', alignItems: 'center', gap: '7px' }}>
                 <Wrench size={16} /> Payload para chips NFC (NTAG215/216)
               </h4>
-              <p style={{ fontSize: '0.82rem', color: '#1d4ed8', marginBottom: '0.7rem' }}>
+              <p style={{ fontSize: '0.82rem', color: '#047857', marginBottom: '0.7rem' }}>
                 Copia esta URL en NFC Tools para grabar la etiqueta de este local:
               </p>
               <div style={{
                 background: '#ffffff',
-                border: '1px solid #bfdbfe',
+                border: '1px solid var(--emerald-border)',
                 padding: '10px 14px',
                 borderRadius: '10px',
                 fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace',

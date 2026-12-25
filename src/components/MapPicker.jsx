@@ -33,14 +33,14 @@ const customBrandIcon = L.divIcon({
         width: 38px;
         height: 38px;
         border-radius: 50%;
-        background: rgba(37, 99, 235, 0.28);
+        background: rgba(16, 185, 129, 0.28);
         animation: radar-pulse 2.2s infinite ease-in-out;
       "></div>
       <div style="
         width: 32px;
         height: 32px;
         border-radius: 50%;
-        background: linear-gradient(135deg, #1d4ed8, #0ea5e9);
+        background: linear-gradient(135deg, #047857, #10b981);
         border: 3px solid #ffffff;
         display: flex;
         align-items: center;
@@ -96,14 +96,14 @@ export function MapPicker({ latitude, longitude, radius, onChangeLocation }) {
 
       marker.bindPopup(`
         <div style="font-family: Inter, sans-serif; text-align: center; color: #0f172a; padding: 2px;">
-          <strong style="color: #2563eb; font-size: 0.9rem;">Ubicación del local</strong><br>
+          <strong style="color: #059669; font-size: 0.9rem;">Ubicación del local</strong><br>
           <span style="font-size: 0.78rem; color: #64748b;">Arrastra el pin o haz clic en el mapa</span>
         </div>
       `).openPopup();
 
       const circle = L.circle([initialLat, initialLng], {
-        color: '#2563eb',
-        fillColor: '#3b82f6',
+        color: '#059669',
+        fillColor: '#10b981',
         fillOpacity: 0.16,
         weight: 2,
         dashArray: '6, 6',

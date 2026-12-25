@@ -14,11 +14,11 @@
   --border: #e2e8f0;
   --border-strong: #cbd5e1;
 
-  /* Brand Colors */
-  --primary: #2563eb;
-  --primary-hover: #1d4ed8;
-  --primary-soft: #eff6ff;
-  --primary-ring: rgba(37, 99, 235, 0.2);
+  /* Brand Colors (Unified Emerald Green) */
+  --primary: #059669;
+  --primary-hover: #047857;
+  --primary-soft: #ecfdf5;
+  --primary-ring: rgba(16, 185, 129, 0.22);
 
   /* Semantic Colors */
   --emerald: #059669;
@@ -212,7 +212,7 @@ h6 {
 
 .sidebar-item.active {
   color: #ffffff;
-  background: rgba(37, 99, 235, 0.22);
+  background: rgba(16, 185, 129, 0.18);
   font-weight: 600;
 }
 
@@ -224,7 +224,7 @@ h6 {
   bottom: 8px;
   width: 3.5px;
   border-radius: 0 4px 4px 0;
-  background: #38bdf8;
+  background: #6ee7b7;
 }
 
 .sidebar-item.active-admin {
@@ -402,7 +402,7 @@ h6 {
   width: 32px;
   height: 32px;
   border-radius: 10px;
-  background: linear-gradient(135deg, #2563eb, #0ea5e9);
+  background: linear-gradient(135deg, #059669, #10b981);
   color: #fff;
   font-size: 0.78rem;
   font-weight: 800;
@@ -434,8 +434,8 @@ h6 {
 /* Rich Obsidian Hero Banner */
 .hero-banner {
   background:
-    radial-gradient(circle at 88% 18%, rgba(16, 185, 129, 0.22), transparent 42%),
-    radial-gradient(circle at 12% 95%, rgba(37, 99, 235, 0.28), transparent 48%),
+    radial-gradient(circle at 88% 18%, rgba(16, 185, 129, 0.26), transparent 42%),
+    radial-gradient(circle at 12% 95%, rgba(5, 150, 105, 0.24), transparent 48%),
     var(--obsidian);
   color: #ffffff;
   border-radius: 22px;
@@ -452,8 +452,8 @@ h6 {
 /* ── Public Landing Hero ───────────────────────────────────── */
 .landing-hero {
   background:
-    radial-gradient(circle at 82% 24%, rgba(16, 185, 129, 0.22), transparent 36%),
-    radial-gradient(circle at 18% 85%, rgba(37, 99, 235, 0.34), transparent 42%),
+    radial-gradient(circle at 82% 24%, rgba(16, 185, 129, 0.28), transparent 38%),
+    radial-gradient(circle at 18% 85%, rgba(5, 150, 105, 0.26), transparent 44%),
     var(--obsidian);
   border-radius: 26px;
   padding: 3rem 2.75rem;
@@ -556,7 +556,7 @@ h6 {
 .chart-bar-fill {
   width: 100%;
   border-radius: 8px 8px 4px 4px;
-  background: linear-gradient(180deg, #3b82f6 0%, #2563eb 100%);
+  background: linear-gradient(180deg, #64748b 0%, #334155 100%);
   transition: height 0.45s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
@@ -650,7 +650,7 @@ select.input-field {
   border-radius: 50%;
   background: var(--primary);
   border: 3px solid #ffffff;
-  box-shadow: 0 2px 10px rgba(37, 99, 235, 0.45);
+  box-shadow: 0 2px 10px rgba(5, 150, 105, 0.4);
   cursor: pointer;
   transition: transform 0.15s ease;
 }
@@ -665,7 +665,7 @@ select.input-field {
   border-radius: 50%;
   background: var(--primary);
   border: 3px solid #ffffff;
-  box-shadow: 0 2px 10px rgba(37, 99, 235, 0.45);
+  box-shadow: 0 2px 10px rgba(5, 150, 105, 0.4);
   cursor: pointer;
 }
 
@@ -686,7 +686,7 @@ select.input-field {
   font-size: 0.9rem;
   cursor: pointer;
   transition: all 0.16s ease;
-  box-shadow: 0 3px 10px rgba(37, 99, 235, 0.25);
+  box-shadow: 0 3px 10px rgba(5, 150, 105, 0.24);
   text-decoration: none;
 }
 
@@ -694,7 +694,7 @@ select.input-field {
   background: var(--primary-hover);
   border-color: var(--primary-hover);
   transform: translateY(-1px);
-  box-shadow: 0 8px 18px rgba(37, 99, 235, 0.3);
+  box-shadow: 0 8px 18px rgba(5, 150, 105, 0.3);
 }
 
 .btn-primary:active:not(:disabled) {
@@ -841,7 +841,7 @@ select.input-field {
 .badge-blue {
   background: var(--primary-soft);
   color: var(--primary);
-  border: 1px solid #bfdbfe;
+  border: 1px solid #a7f3d0;
 }
 
 .badge-green {
@@ -1014,7 +1014,7 @@ select.input-field {
 
 .radar-circle.scanning {
   background: var(--primary-soft);
-  border: 2px solid #bfdbfe;
+  border: 2px solid #a7f3d0;
   animation: radar-ring 1.8s ease-out infinite;
 }
 
@@ -1024,9 +1024,9 @@ select.input-field {
 }
 
 @keyframes radar-ring {
-  0% { box-shadow: 0 0 0 0 rgba(37, 99, 235, 0.36); }
-  70% { box-shadow: 0 0 0 20px rgba(37, 99, 235, 0); }
-  100% { box-shadow: 0 0 0 0 rgba(37, 99, 235, 0); }
+  0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.36); }
+  70% { box-shadow: 0 0 0 20px rgba(16, 185, 129, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
 }
 
 @keyframes radar-pulse {
@@ -1084,7 +1084,7 @@ select.input-field {
 }
 
 .faq-item.open {
-  border-color: #93c5fd;
+  border-color: #6ee7b7;
   box-shadow: var(--shadow-sm);
 }
 
@@ -1133,8 +1133,8 @@ select.input-field {
 
 .qr-card-dark {
   background:
-    radial-gradient(circle at 85% 15%, rgba(16, 185, 129, 0.22), transparent 45%),
-    radial-gradient(circle at 15% 88%, rgba(37, 99, 235, 0.28), transparent 45%),
+    radial-gradient(circle at 85% 15%, rgba(16, 185, 129, 0.28), transparent 45%),
+    radial-gradient(circle at 15% 88%, rgba(5, 150, 105, 0.24), transparent 45%),
     #0b1221;
   color: #ffffff;
   border: 2px solid rgba(255, 255, 255, 0.14);
@@ -1395,8 +1395,8 @@ select.input-field {
   display: flex;
   flex-direction: column;
   background:
-    radial-gradient(circle at 12% 18%, rgba(37, 99, 235, 0.28), transparent 42%),
-    radial-gradient(circle at 88% 82%, rgba(16, 185, 129, 0.22), transparent 42%),
+    radial-gradient(circle at 12% 18%, rgba(5, 150, 105, 0.26), transparent 42%),
+    radial-gradient(circle at 88% 82%, rgba(16, 185, 129, 0.24), transparent 42%),
     #0b1221;
 }
 
@@ -1433,8 +1433,8 @@ select.input-field {
 
 .checkin-stage-left {
   background:
-    radial-gradient(circle at 85% 15%, rgba(16, 185, 129, 0.26), transparent 46%),
-    radial-gradient(circle at 12% 92%, rgba(37, 99, 235, 0.36), transparent 50%),
+    radial-gradient(circle at 85% 15%, rgba(16, 185, 129, 0.28), transparent 46%),
+    radial-gradient(circle at 12% 92%, rgba(5, 150, 105, 0.28), transparent 50%),
     #0f172a;
   color: #ffffff;
   padding: 2.35rem 2.15rem;

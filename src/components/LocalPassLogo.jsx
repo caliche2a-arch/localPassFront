@@ -16,9 +16,9 @@ export function LocalPassMark({ size = 36 }) {
     >
       <defs>
         <linearGradient id={gradId} x1="2" y1="2" x2="38" y2="38" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#1d4ed8" />
-          <stop offset="55%" stopColor="#2563eb" />
-          <stop offset="100%" stopColor="#0ea5e9" />
+          <stop offset="0%" stopColor="#047857" />
+          <stop offset="55%" stopColor="#059669" />
+          <stop offset="100%" stopColor="#10b981" />
         </linearGradient>
       </defs>
 
@@ -46,10 +46,10 @@ export function LocalPassMark({ size = 36 }) {
       />
 
       {/* Contactless NFC tap wave inside the pin */}
-      <circle cx="15.8" cy="18" r="1.55" fill="#6ee7b7" />
+      <circle cx="15.8" cy="18" r="1.55" fill="#d1fae5" />
       <path
         d="M18.65 15.05C20.22 16.68 20.22 19.32 18.65 20.95"
-        stroke="#6ee7b7"
+        stroke="#d1fae5"
         strokeWidth="2.1"
         strokeLinecap="round"
       />
@@ -90,7 +90,7 @@ export function LocalPassLogo({ size = 36, showSubtitle = false, subtitle = '', 
               color: isLight ? '#ffffff' : 'var(--text-main)'
             }}
           >
-            Local<span style={{ color: isLight ? '#38bdf8' : 'var(--primary)' }}>Pass</span>
+            Local<span style={{ color: isLight ? '#6ee7b7' : 'var(--emerald)' }}>Pass</span>
           </span>
           {badge}
         </div>
