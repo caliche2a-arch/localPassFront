@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import {
   LayoutDashboard, QrCode, Headphones, LogIn, LogOut,
-  UserCheck, Crown, Store, MapPin, ShieldCheck
+  UserCheck, Crown, Store, MapPin, ShieldCheck, ArrowLeft
 } from 'lucide-react';
 import { Dashboard } from './components/Dashboard';
 import { SuperAdminDashboard } from './components/SuperAdminDashboard';
@@ -217,6 +217,59 @@ export default function App() {
       })}
     </nav>
   );
+
+  // ── DEDICATED FULL-SCREEN CHECK-IN VIEW (No Sidebar / No Clutter) ──
+  if (activeTab === 'checkin') {
+    return (
+      <div className="checkin-fullscreen-shell">
+        <div className="checkin-fullscreen-topbar">
+          {token ? (
+            <button
+              type="button"
+              onClick={() => {
+                setActiveTab(isSuperAdmin ? 'superadmin' : 'dashboard');
+                window.location.hash = '';
+              }}
+              className="btn-hero-ghost"
+              style={{ padding: '7px 14px', fontSize: '0.82rem' }}
+            >
+              <ArrowLeft size={15} /> Volver al panel
+            </button>
+          ) : (
+            <LocalPassLogo
+              size={28}
+              variant="light"
+              onClick={() => {
+                setActiveTab('dashboard');
+                window.location.hash = '';
+              }}
+            />
+          )}
+
+          {!token && (
+            <button
+              type="button"
+              onClick={() => setIsAuthOpen(true)}
+              className="btn-hero-ghost"
+              style={{ padding: '6px 14px', fontSize: '0.8rem' }}
+            >
+              <LogIn size={14} /> Soy dueño
+            </button>
+          )}
+        </div>
+
+        <main className="checkin-fullscreen-main view-enter">
+          <PublicCheckIn venueSlug={getSlugFromHash()} />
+        </main>
+
+        <AuthModal
+          isOpen={isAuthOpen}
+          onClose={() => setIsAuthOpen(false)}
+          onLoginSuccess={handleLoginSuccess}
+        />
+      </div>
+    );
+  }
 
   // ── LOGGED-IN VIEW: Pro SaaS Obsidian Sidebar + Airy Workspace ──
   if (token) {

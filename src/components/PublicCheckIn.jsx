@@ -379,14 +379,14 @@ export function PublicCheckIn({ venueSlug = 'cafe-gourmet-central' }) {
   // Loading
   if (loading) {
     return (
-      <div style={{ maxWidth: 440, margin: '2rem auto', padding: '3rem 1.5rem', textAlign: 'center' }}>
+      <div className="surface-card" style={{ maxWidth: 460, width: '100%', margin: '0 auto', padding: '3rem 2rem', textAlign: 'center', borderRadius: '24px', boxShadow: 'var(--shadow-lg)' }}>
         <div className="radar-circle scanning">
           <Smartphone size={28} color="var(--primary)" />
         </div>
-        <h3 style={{ fontSize: '1.12rem', fontWeight: 700, marginTop: '1.25rem' }}>
+        <h3 style={{ fontSize: '1.15rem', fontWeight: 700, marginTop: '1.25rem' }}>
           Conectando con el local...
         </h3>
-        <p style={{ fontSize: '0.84rem', color: 'var(--text-muted)', marginTop: '4px' }}>
+        <p style={{ fontSize: '0.86rem', color: 'var(--text-muted)', marginTop: '5px' }}>
           Un momento por favor
         </p>
       </div>
@@ -396,18 +396,18 @@ export function PublicCheckIn({ venueSlug = 'cafe-gourmet-central' }) {
   // Error
   if (error || !venue) {
     return (
-      <div className="surface-card" style={{ padding: '2.5rem 1.5rem', maxWidth: 440, margin: '2rem auto', textAlign: 'center', borderRadius: '22px' }}>
+      <div className="surface-card" style={{ padding: '2.75rem 2rem', maxWidth: 480, width: '100%', margin: '0 auto', textAlign: 'center', borderRadius: '24px', boxShadow: 'var(--shadow-lg)' }}>
         <div style={{
-          width: 58, height: 58, borderRadius: '50%', background: 'var(--red-soft)',
+          width: 60, height: 60, borderRadius: '50%', background: 'var(--red-soft)',
           color: 'var(--red)', display: 'flex', alignItems: 'center', justifyContent: 'center',
           margin: '0 auto 1rem'
         }}>
           <AlertTriangle size={28} />
         </div>
-        <h2 style={{ fontSize: '1.25rem', fontWeight: 800, marginBottom: '0.5rem' }}>
+        <h2 style={{ fontSize: '1.3rem', fontWeight: 800, marginBottom: '0.5rem' }}>
           Local no encontrado
         </h2>
-        <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem', lineHeight: 1.5 }}>
+        <p style={{ color: 'var(--text-muted)', fontSize: '0.92rem', lineHeight: 1.55 }}>
           El código QR o sticker NFC escaneado no coincide con ningún local activo.
         </p>
       </div>
@@ -417,58 +417,90 @@ export function PublicCheckIn({ venueSlug = 'cafe-gourmet-central' }) {
   const currentStep = checkInResult?.success ? 3 : isWithinRadius ? 2 : 1;
 
   return (
-    <div style={{ maxWidth: '450px', margin: '0 auto', paddingTop: '0.25rem' }}>
+    <div style={{ width: '100%', maxWidth: '940px', margin: '0 auto' }}>
 
-      {/* Apple-Wallet-Inspired Single Unified Pass Card */}
-      <div
-        className="surface-card"
-        style={{
-          overflow: 'hidden',
-          borderRadius: '24px',
-          boxShadow: 'var(--shadow-lg)',
-          border: '1px solid var(--border)'
-        }}
-      >
-        {/* Obsidian Pass Header */}
-        <div style={{
-          background:
-            'radial-gradient(circle at 88% 18%, rgba(16,185,129,0.28), transparent 45%), radial-gradient(circle at 12% 95%, rgba(37,99,235,0.34), transparent 50%), #0b1221',
-          padding: '1.45rem 1.5rem 1.6rem',
-          color: '#ffffff'
-        }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.25rem' }}>
-            <LocalPassLogo size={26} variant="light" />
-            <span className="badge badge-dark" style={{ color: '#6ee7b7', borderColor: 'rgba(110,231,183,0.3)' }}>
-              <span className="live-dot" /> NFC · QR
-            </span>
+      {/* Spacious Responsive Check-In Stage (2-Col Desktop / Edge-to-Edge Mobile Pass) */}
+      <div className="checkin-stage-card">
+        {/* Left: Obsidian Venue Welcome & Live Steps */}
+        <div className="checkin-stage-left">
+          <div>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem', gap: '8px' }}>
+              <LocalPassLogo size={28} variant="light" />
+              <span className="badge badge-dark" style={{ color: '#6ee7b7', borderColor: 'rgba(110,231,183,0.3)' }}>
+                <span className="live-dot" /> NFC · QR
+              </span>
+            </div>
+
+            <div style={{ fontSize: '0.7rem', fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase', color: '#94a3b8', marginBottom: '6px' }}>
+              Pase de visita
+            </div>
+            <h1 style={{ fontSize: 'clamp(1.45rem, 3vw, 2rem)', fontWeight: 800, color: '#ffffff', margin: 0, lineHeight: 1.15 }}>
+              {venue.name}
+            </h1>
+            <p style={{ fontSize: '0.88rem', color: '#cbd5e1', marginTop: '0.5rem', display: 'flex', alignItems: 'center', gap: '6px' }}>
+              <MapPin size={15} color="#6ee7b7" style={{ flexShrink: 0 }} /> {venue.address}
+            </p>
           </div>
 
-          <div style={{ fontSize: '0.68rem', fontWeight: 700, letterSpacing: '0.09em', textTransform: 'uppercase', color: '#94a3b8', marginBottom: '4px' }}>
-            Pase de visita
+          {/* Desktop Vertical Step Guide */}
+          <div className="checkin-desktop-steps">
+            {[
+              { n: 1, title: 'Validación GPS', desc: `Confirmamos que estás en un radio de ${venue.geofence_radius}m` },
+              { n: 2, title: 'Registro rápido', desc: 'Solo la primera vez; luego será automático' },
+              { n: 3, title: 'Visita confirmada', desc: 'Suma visitas en este establecimiento' }
+            ].map((s) => {
+              const done = currentStep >= s.n;
+              return (
+                <div
+                  key={s.n}
+                  style={{
+                    display: 'flex',
+                    alignItems: 'flex-start',
+                    gap: '12px',
+                    padding: '10px 12px',
+                    borderRadius: '14px',
+                    background: done ? 'rgba(255,255,255,0.08)' : 'rgba(255,255,255,0.03)',
+                    border: `1px solid ${done ? 'rgba(110,231,183,0.28)' : 'rgba(255,255,255,0.06)'}`
+                  }}
+                >
+                  <span style={{
+                    width: 26, height: 26, borderRadius: '50%', flexShrink: 0,
+                    display: 'flex', alignItems: 'center', justifyContent: 'center',
+                    fontSize: '0.76rem', fontWeight: 800,
+                    background: done ? '#10b981' : 'rgba(255,255,255,0.1)',
+                    color: '#ffffff'
+                  }}>
+                    {s.n}
+                  </span>
+                  <div>
+                    <div style={{ fontSize: '0.86rem', fontWeight: 700, color: done ? '#ffffff' : '#cbd5e1' }}>
+                      {s.title}
+                    </div>
+                    <div style={{ fontSize: '0.76rem', color: '#94a3b8', marginTop: '1px' }}>
+                      {s.desc}
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
           </div>
-          <h1 style={{ fontSize: '1.5rem', fontWeight: 800, color: '#ffffff', margin: 0, lineHeight: 1.18 }}>
-            {venue.name}
-          </h1>
-          <p style={{ fontSize: '0.83rem', color: '#cbd5e1', marginTop: '0.35rem', display: 'flex', alignItems: 'center', gap: '5px' }}>
-            <MapPin size={13} color="#6ee7b7" /> {venue.address}
-          </p>
 
-          {/* Compact Step Indicator */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginTop: '1.15rem' }}>
+          {/* Mobile Compact Step Indicator */}
+          <div className="checkin-mobile-steps">
             {[
               { n: 1, label: 'Ubicación' },
               { n: 2, label: 'Registro' },
-              { n: 3, label: 'Confirmado' }
+              { n: 3, label: 'Listo' }
             ].map((s, idx) => {
               const done = currentStep >= s.n;
               return (
                 <React.Fragment key={s.n}>
                   <span style={{
-                    fontSize: '0.68rem',
+                    fontSize: '0.7rem',
                     fontWeight: 700,
-                    padding: '3px 9px',
+                    padding: '4px 10px',
                     borderRadius: '999px',
-                    background: done ? (s.n === 3 ? '#10b981' : 'rgba(255,255,255,0.2)') : 'rgba(255,255,255,0.06)',
+                    background: done ? (s.n === 3 ? '#10b981' : 'rgba(255,255,255,0.22)') : 'rgba(255,255,255,0.07)',
                     color: done ? '#ffffff' : '#64748b',
                     whiteSpace: 'nowrap'
                   }}>
@@ -481,8 +513,8 @@ export function PublicCheckIn({ venueSlug = 'cafe-gourmet-central' }) {
           </div>
         </div>
 
-        {/* Pass Body */}
-        <div style={{ padding: '1.5rem' }}>
+        {/* Right: Generous Form / Auto-Checkin / Result Surface */}
+        <div className="checkin-stage-right">
 
           {/* Returning Customer Auto Check-in */}
           {isKnownDevice === true && !checkInResult && (
@@ -764,10 +796,10 @@ export function PublicCheckIn({ venueSlug = 'cafe-gourmet-central' }) {
           href="https://wa.me/573183763021?text=Hola,%20tengo%20un%20inconveniente%20registrando%20mi%20visita"
           target="_blank"
           rel="noopener noreferrer"
-          className="btn-secondary"
-          style={{ borderRadius: '999px', padding: '7px 16px', fontSize: '0.8rem' }}
+          className="btn-hero-ghost"
+          style={{ borderRadius: '999px', padding: '8px 18px', fontSize: '0.82rem' }}
         >
-          <MessageCircle size={14} color="#16a34a" /> ¿Problemas? Escribir a soporte
+          <MessageCircle size={15} color="#4ade80" /> ¿Problemas? Escribir a soporte
         </a>
       </div>
 

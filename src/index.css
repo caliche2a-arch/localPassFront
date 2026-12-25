@@ -69,7 +69,9 @@
   --shadow-obsidian: 0 18px 40px -14px rgba(11, 18, 33, 0.42);
 }
 
-*, *::before, *::after {
+*,
+*::before,
+*::after {
   box-sizing: border-box;
   margin: 0;
   padding: 0;
@@ -89,7 +91,12 @@ body {
   line-height: 1.5;
 }
 
-h1, h2, h3, h4, h5, h6 {
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
   font-family: var(--font-heading);
   color: var(--text-main);
   letter-spacing: -0.025em;
@@ -1023,9 +1030,20 @@ select.input-field {
 }
 
 @keyframes radar-pulse {
-  0% { transform: scale(0.9); opacity: 0.7; }
-  50% { transform: scale(1.25); opacity: 0.22; }
-  100% { transform: scale(0.9); opacity: 0.7; }
+  0% {
+    transform: scale(0.9);
+    opacity: 0.7;
+  }
+
+  50% {
+    transform: scale(1.25);
+    opacity: 0.22;
+  }
+
+  100% {
+    transform: scale(0.9);
+    opacity: 0.7;
+  }
 }
 
 .spin {
@@ -1033,8 +1051,13 @@ select.input-field {
 }
 
 @keyframes spin {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(360deg); }
+  from {
+    transform: rotate(0deg);
+  }
+
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 /* Modal Backdrop */
@@ -1148,9 +1171,11 @@ select.input-field {
   .kpi-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+
   .kpi-grid-5 {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
+
   .dashboard-split,
   .settings-split,
   .qr-split {
@@ -1290,6 +1315,7 @@ select.input-field {
 }
 
 @media (max-width: 640px) {
+
   .kpi-grid,
   .kpi-grid-5,
   .landing-features-grid {
@@ -1314,10 +1340,6 @@ select.input-field {
 
   .hide-on-xs {
     display: none !important;
-  }
-
-  .printable-card {
-    padding: 1.5rem 1.15rem !important;
   }
 }
 
@@ -1364,5 +1386,146 @@ select.input-field {
     max-width: 400px !important;
     box-shadow: none !important;
     page-break-inside: avoid;
+  }
+}
+
+/* ── Dedicated Full-Screen Check-In Stage ──────────────────── */
+.checkin-fullscreen-shell {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background:
+    radial-gradient(circle at 12% 18%, rgba(37, 99, 235, 0.28), transparent 42%),
+    radial-gradient(circle at 88% 82%, rgba(16, 185, 129, 0.22), transparent 42%),
+    #0b1221;
+}
+
+.checkin-fullscreen-topbar {
+  width: 100%;
+  max-width: 1020px;
+  margin: 0 auto;
+  padding: 1rem 1.25rem 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.checkin-fullscreen-main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 1.25rem 1.25rem 2.25rem;
+}
+
+.checkin-stage-card {
+  width: 100%;
+  max-width: 940px;
+  margin: 0 auto;
+  background: #ffffff;
+  border-radius: 26px;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr);
+  box-shadow: 0 32px 70px -18px rgba(0, 0, 0, 0.55);
+}
+
+.checkin-stage-left {
+  background:
+    radial-gradient(circle at 85% 15%, rgba(16, 185, 129, 0.26), transparent 46%),
+    radial-gradient(circle at 12% 92%, rgba(37, 99, 235, 0.36), transparent 50%),
+    #0f172a;
+  color: #ffffff;
+  padding: 2.35rem 2.15rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 1.75rem;
+}
+
+.checkin-stage-right {
+  background: #ffffff;
+  padding: 2.35rem 2.25rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.checkin-stage-right .pass-perforation {
+  margin: 1.25rem 0;
+  border-top: 1px dashed var(--border-strong);
+}
+
+.checkin-stage-right .pass-perforation::before,
+.checkin-stage-right .pass-perforation::after {
+  display: none;
+}
+
+.checkin-desktop-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.checkin-mobile-steps {
+  display: none;
+}
+
+@media (max-width: 860px) {
+  .checkin-fullscreen-topbar {
+    padding: 0.85rem 1rem 0;
+  }
+
+  .checkin-fullscreen-main {
+    justify-content: flex-start;
+    padding: 0.85rem 0.75rem 1.75rem;
+  }
+
+  .checkin-stage-card {
+    grid-template-columns: 1fr;
+    border-radius: 22px;
+    max-width: 520px;
+  }
+
+  .checkin-stage-left {
+    padding: 1.45rem 1.35rem 1.35rem;
+    gap: 1rem;
+  }
+
+  .checkin-stage-right {
+    padding: 1.45rem 1.3rem 1.65rem;
+  }
+
+  .checkin-desktop-steps {
+    display: none;
+  }
+
+  .checkin-mobile-steps {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+}
+
+@media (max-width: 480px) {
+  .checkin-fullscreen-main {
+    padding: 0.65rem 0.5rem 1.5rem;
+  }
+
+  .checkin-stage-card {
+    border-radius: 18px;
+  }
+
+  .checkin-stage-left {
+    padding: 1.25rem 1.15rem 1.15rem;
+  }
+
+  .checkin-stage-right {
+    padding: 1.25rem 1.1rem 1.45rem;
+  }
+
+  .printable-card {
+    padding: 1.5rem 1.15rem !important;
   }
 }
