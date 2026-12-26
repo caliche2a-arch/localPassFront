@@ -1349,8 +1349,17 @@ select.input-field {
   }
 }
 
-/* ── Print Styles (QR Table Card Only) ─────────────────────── */
+/* ── Print Styles (1-Up, 4-Up Grid & Solo QR) ─────────────── */
+.print-only-area {
+  display: none;
+}
+
 @media print {
+  @page {
+    size: auto;
+    margin: 10mm;
+  }
+
   body {
     background: #ffffff !important;
     -webkit-print-color-adjust: exact !important;
@@ -1377,14 +1386,37 @@ select.input-field {
     padding: 0 !important;
   }
 
-  .qr-split {
+  .print-only-area {
     display: block !important;
+    width: 100%;
   }
 
-  .printable-card {
-    margin: 2rem auto !important;
-    max-width: 400px !important;
-    box-shadow: none !important;
+  .print-single {
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
+    min-height: 90vh;
+  }
+
+  .print-single-card {
+    width: 100%;
+    max-width: 460px;
+    margin: 0 auto;
+    page-break-inside: avoid;
+  }
+
+  .print-grid-4 {
+    display: grid !important;
+    grid-template-columns: 1fr 1fr;
+    gap: 8mm;
+    width: 100%;
+    page-break-inside: avoid;
+  }
+
+  .print-cut-cell {
+    border: 1px dashed #94a3b8;
+    border-radius: 18px;
+    padding: 3mm;
     page-break-inside: avoid;
   }
 }
